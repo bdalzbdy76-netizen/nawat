@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" fill="none">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1400" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#242C36"/>
+      <stop offset="1" stop-color="#10151D"/>
+    </linearGradient>
+    <linearGradient id="ceiling" x1="230" y1="110" x2="1170" y2="790" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E2E6E7"/>
+      <stop offset=".55" stop-color="#BFC9CC"/>
+      <stop offset="1" stop-color="#77868C"/>
+    </linearGradient>
+    <linearGradient id="recess" x1="380" y1="200" x2="1040" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D5DADB"/>
+      <stop offset="1" stop-color="#9BA9AD"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#FFF1CE" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#F5D99F" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="36"/>
+    </filter>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1400v900H0z"/>
+  <path fill="#69767C" opacity=".75" d="M0 0h1400L1185 125H215z"/>
+  <path fill="url(#ceiling)" d="M215 125h970l190 690H25z"/>
+  <path stroke="#F5F2E9" stroke-opacity=".8" stroke-width="13" d="M270 180h860l135 580H135z"/>
+  <path fill="url(#recess)" d="m350 235 700 0 108 470H242z"/>
+  <path stroke="#E3D8C1" stroke-width="11" stroke-linecap="round" stroke-opacity=".82" d="m370 252 660 0 83 430H287z"/>
+  <path stroke="#69777D" stroke-opacity=".45" stroke-width="3" d="m350 235 700 0 108 470H242z"/>
+  <ellipse cx="700" cy="470" rx="455" ry="260" fill="#FFE5B5" opacity=".16" filter="url(#soft)"/>
+  <path fill="#F9F3E7" d="M625 380h150v98H625z" opacity=".76"/>
+  <path fill="#FFF6E5" d="M641 393h118v72H641z"/>
+  <path fill="#D9D0BD" d="M659 408h82v42h-82z"/>
+  <g fill="#FFF7E6">
+    <ellipse cx="343" cy="285" rx="13" ry="9"/>
+    <ellipse cx="535" cy="285" rx="13" ry="9"/>
+    <ellipse cx="865" cy="285" rx="13" ry="9"/>
+    <ellipse cx="1055" cy="285" rx="13" ry="9"/>
+    <ellipse cx="310" cy="510" rx="12" ry="8"/>
+    <ellipse cx="1090" cy="510" rx="12" ry="8"/>
+    <ellipse cx="280" cy="685" rx="11" ry="7"/>
+    <ellipse cx="1120" cy="685" rx="11" ry="7"/>
+  </g>
+  <g fill="url(#glow)">
+    <circle cx="343" cy="285" r="58"/>
+    <circle cx="535" cy="285" r="58"/>
+    <circle cx="865" cy="285" r="58"/>
+    <circle cx="1055" cy="285" r="58"/>
+    <circle cx="310" cy="510" r="54"/>
+    <circle cx="1090" cy="510" r="54"/>
+    <circle cx="280" cy="685" r="50"/>
+    <circle cx="1120" cy="685" r="50"/>
+  </g>
+</svg>
