@@ -37,7 +37,7 @@ async function redisPipeline(commands) {
   if (!redisUrl || !redisToken) throw new Error('Redis is not configured');
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  const timeoutId = setTimeout(() => controller.abort(), 2000);
   try {
     const response = await fetch(`${redisUrl.replace(/\/$/, '')}/pipeline`, {
       method: 'POST',
@@ -59,10 +59,17 @@ async function redisPipeline(commands) {
 
 function responseNumber(entry) {
   if (!entry || entry.error) throw new Error(entry && entry.error ? entry.error : 'Redis result error');
-  if (typeof entry.result === 'number') return entry.result;
-  if (typeof entry.result === 'string') return Number(entry.result);
-  if (typeof entry === 'number') return entry;
-  throw new Error('Redis result is not numeric');
+  const value = typeof entry.result === 'number'
+    ? entry.result
+    : typeof entry.result === 'string'
+      ? Number(entry.result)
+      : typeof entry === 'number'
+        ? entry
+        : NaN;
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new Error('Redis result is not a valid counter');
+  }
+  return value;
 }
 
 module.exports = async function handler(req, res) {
@@ -114,56 +121,46 @@ module.exports = async function handler(req, res) {
   }
 
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return res.status(503).json({ error: 'خدمة حدود الاستخدام غير متاحة حاليًا. حاول مرة أخرى لاحقًا.' });
-  }
+    console.warn('Redis rate limiting is not configured; allowing image generation without shared limits.');
+  } else {
+    const now = new Date();
+    const deviceHash = createHash('sha256').update(deviceId).digest('hex');
+    const vercelForwardedFor = req.headers['x-vercel-forwarded-for'];
+    const vercelIp = typeof vercelForwardedFor === 'string'
+      ? vercelForwardedFor.split(',')[0].trim()
+      : '';
+    const ipHash = vercelIp
+      ? createHash('sha256').update(vercelIp).digest('hex').slice(0, 16)
+      : '';
+    const deviceKey = `nawat:device:${deviceHash}:600`;
+    const utcDay = now.toISOString().slice(0, 10);
+    const dailyKey = `nawat:daily:${utcDay}`;
+    const dailyLimitValue = Number.parseInt(process.env.DAILY_LIMIT || '200', 10);
+    const dailyLimit = Number.isFinite(dailyLimitValue) && dailyLimitValue > 0 ? dailyLimitValue : 200;
+    const dailyTtl = secondsUntilNextUtcMidnight(now);
 
-  const now = new Date();
-  const deviceHash = createHash('sha256').update(deviceId).digest('hex');
-  const vercelForwardedFor = req.headers['x-vercel-forwarded-for'];
-  const vercelIp = typeof vercelForwardedFor === 'string'
-    ? vercelForwardedFor.split(',')[0].trim()
-    : '';
-  const ipHash = vercelIp
-    ? createHash('sha256').update(vercelIp).digest('hex').slice(0, 16)
-    : '';
-  const deviceKey = `nawat:device:${deviceHash}:600`;
-  const utcDay = now.toISOString().slice(0, 10);
-  const dailyKey = `nawat:daily:${utcDay}`;
-  const dailyLimitValue = Number.parseInt(process.env.DAILY_LIMIT || '200', 10);
-  const dailyLimit = Number.isFinite(dailyLimitValue) && dailyLimitValue > 0 ? dailyLimitValue : 200;
-  const dailyTtl = secondsUntilNextUtcMidnight(now);
+    try {
+      const redisResult = await redisPipeline([
+        ['INCR', deviceKey],
+        ['EXPIRE', deviceKey, 600],
+        ['INCR', dailyKey],
+        ['EXPIRE', dailyKey, dailyTtl]
+      ]);
+      const deviceCount = responseNumber(redisResult[0]);
+      const dailyCount = responseNumber(redisResult[2]);
 
-  let redisResult;
-  try {
-    redisResult = await redisPipeline([
-      ['INCR', deviceKey],
-      ['EXPIRE', deviceKey, 600],
-      ['INCR', dailyKey],
-      ['EXPIRE', dailyKey, dailyTtl]
-    ]);
-  } catch (error) {
-    console.error('Redis rate-limit request failed:', error.message);
-    return res.status(503).json({ error: 'تعذر التحقق من حد الطلبات حاليًا. تم إغلاق الخدمة مؤقتًا لحمايتها.' });
-  }
-
-  let deviceCount;
-  let dailyCount;
-  try {
-    deviceCount = responseNumber(redisResult[0]);
-    dailyCount = responseNumber(redisResult[2]);
-  } catch (error) {
-    console.error('Redis returned unreadable counters:', error.message);
-    return res.status(503).json({ error: 'تعذر التحقق من حد الطلبات حاليًا. تم إغلاق الخدمة مؤقتًا لحمايتها.' });
-  }
-
-  if (deviceCount > 6) {
-    console.warn('Device request limit exceeded:', JSON.stringify({ deviceHash: deviceHash.slice(0, 16), ipHash }));
-    res.setHeader('Retry-After', '600');
-    return res.status(429).json({ error: 'تجاوزت الحد المسموح لهذا الجهاز: 6 طلبات خلال 10 دقائق. حاول مرة أخرى بعد قليل.' });
-  }
-  if (dailyCount > dailyLimit) {
-    res.setHeader('Retry-After', String(dailyTtl));
-    return res.status(429).json({ error: 'تم تجاوز الحد العام اليومي لتصميم الصور. حاول مرة أخرى غدًا.' });
+      if (deviceCount > 6) {
+        console.warn('Device request limit exceeded:', JSON.stringify({ deviceHash: deviceHash.slice(0, 16), ipHash }));
+        res.setHeader('Retry-After', '600');
+        return res.status(429).json({ error: 'تجاوزت الحد المسموح لهذا الجهاز: 6 طلبات خلال 10 دقائق. حاول مرة أخرى بعد قليل.' });
+      }
+      if (dailyCount > dailyLimit) {
+        res.setHeader('Retry-After', String(dailyTtl));
+        return res.status(429).json({ error: 'تم تجاوز الحد العام اليومي لتصميم الصور. حاول مرة أخرى غدًا.' });
+      }
+    } catch (error) {
+      console.error('Redis rate-limit request failed; allowing image generation without shared limits:', error.message);
+    }
   }
 
   if (!isConfiguredGeminiKey(process.env.GEMINI_API_KEY)) {
