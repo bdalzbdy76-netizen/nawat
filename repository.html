@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191815">
+  <meta name="description" content="موقع مستودع النواة في حماة وطرق التواصل مع فريق الدعم.">
+  <title>مستودع النواة في حماة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #191815;
+      --panel: rgba(39,37,32,.88);
+      --line: rgba(231,220,199,.13);
+      --text: #f5f0e6;
+      --muted: rgba(248,243,234,.62);
+      --gold: #c7aa78;
+      --ease: cubic-bezier(.22,1,.36,1);
+    }
+
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { min-height:100vh; margin:0; color:var(--text); font-family:"Cairo",sans-serif; background:radial-gradient(circle at 50% -10%,rgba(199,170,120,.12),transparent 38%),linear-gradient(180deg,#201e1a,var(--page)); }
+    .page-width { width:min(1120px,calc(100% - 40px)); margin-inline:auto; }
+    .site-header { position:sticky; top:0; z-index:5; border-bottom:1px solid var(--line); background:rgba(25,24,21,.88); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    .header-inner { display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:74px; }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--text); text-decoration:none; white-space:nowrap; }
+    .brand-mark { display:grid; width:44px; height:44px; place-items:center; overflow:hidden; border:1px solid rgba(215,198,168,.24); border-radius:14px; background:linear-gradient(145deg,#39352d,#24221e); }
+    .brand-mark img { width:38px; height:38px; object-fit:contain; }
+    .brand-mark svg { width:28px; height:28px; color:#e6d3ad; }
+    .brand-name { display:block; font-size:1rem; font-weight:700; line-height:1.45; }
+    .brand-tagline { display:block; color:rgba(255,255,255,.48); font-size:.65rem; }
+    .main-nav { display:flex; align-items:center; gap:clamp(14px,3vw,32px); }
+    .main-nav a { position:relative; padding:24px 0 21px; color:rgba(248,243,234,.62); font-size:.84rem; text-decoration:none; transition:color 240ms var(--ease),transform 240ms var(--ease); }
+    .main-nav a::after { position:absolute; right:0; bottom:14px; left:0; height:2px; border-radius:9px; background:var(--gold); content:""; opacity:0; transform:scaleX(0); transform-origin:right; transition:transform 260ms var(--ease),opacity 260ms var(--ease); }
+    .main-nav a:hover,.main-nav a[aria-current="page"] { color:var(--text); }
+    .main-nav a[aria-current="page"]::after { opacity:1; transform:scaleX(1); }
+    main { width:min(760px,calc(100% - 32px)); margin:0 auto; padding-block:clamp(38px,8vw,82px) 70px; }
+    .eyebrow { color:var(--gold); font-size:.78rem; font-weight:700; }
+    h1 { margin:9px 0 10px; font-size:clamp(2rem,5vw,3.1rem); line-height:1.35; }
+    .intro { margin:0; color:var(--muted); font-size:.98rem; line-height:1.9; }
+    .contact-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:28px; }
+    .contact-card { display:flex; min-height:110px; align-items:center; gap:15px; padding:19px; border:1px solid var(--line); border-radius:19px; color:var(--text); background:linear-gradient(145deg,rgba(43,41,36,.94),rgba(32,31,27,.94)); text-decoration:none; transition:transform 240ms var(--ease),border-color 240ms var(--ease); }
+    .contact-card:hover { transform:translateY(-2px); border-color:rgba(199,170,120,.4); }
+    .contact-card:active { transform:scale(.98); }
+    .contact-card.location { grid-column:1 / -1; }
+    .contact-icon { display:grid; flex:0 0 46px; width:46px; height:46px; place-items:center; border:1px solid rgba(199,170,120,.24); border-radius:15px; color:#e6d3ad; background:rgba(199,170,120,.1); }
+    .contact-icon svg { width:24px; height:24px; }
+    .contact-copy { min-width:0; }
+    .contact-label { display:block; color:var(--muted); font-size:.75rem; }
+    .contact-value { display:block; margin-top:3px; font-size:1rem; font-weight:700; }
+    .contact-hint { display:block; margin-top:2px; color:var(--muted); font-size:.72rem; }
+    .location-link { color:#e6d3ad; font-size:.76rem; text-decoration:underline; text-underline-offset:3px; }
+    .page-footer { margin-top:28px; color:rgba(248,243,234,.42); font-size:.73rem; text-align:center; }
+    @media (max-width:700px) {
+      .header-inner { align-items:flex-start; flex-direction:column; gap:4px; padding-top:10px; }
+      .main-nav { width:100%; justify-content:space-between; gap:10px; }
+      .main-nav a { padding:10px 0 15px; font-size:.78rem; }
+      .main-nav a::after { bottom:7px; }
+      .contact-cards { grid-template-columns:1fr; }
+      .contact-card.location { grid-column:auto; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; }
+    }
+  </style>
+</head>
+<body dir="rtl">
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="brand" href="simulator.html" aria-label="النواة، العودة إلى المحاكي">
+        <span class="brand-mark">
+          <img src="assets/nawat-logo.png" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+          <svg hidden viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21 8 9 23a6 6 0 0 0 5 10h6M27 40l12-15a6 6 0 0 0-5-10h-6M19 10l10 28" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="3" fill="#c7aa78"/></svg>
+        </span>
+        <span><span class="brand-name">النواة</span><span class="brand-tagline">مساحات تُشبهك</span></span>
+      </a>
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        <a href="simulator.html">المحاكي</a>
+        <a href="how-it-works.html">آلية العمل</a>
+        <a href="repository.html" aria-current="page">المستودع</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="eyebrow">مستودع النواة · حماة</div>
+    <h1>أهلًا بكم في مستودعنا</h1>
+    <p class="intro">زورونا لمعاينة الخامات والعينات، أو تواصلوا مباشرةً مع فريق الدعم لمساعدتكم.</p>
+
+    <section class="contact-cards" aria-label="موقع المستودع وطرق التواصل">
+      <a class="contact-card location" href="https://maps.google.com/?q=مستودع+النواة+حماة" target="_blank" rel="noopener noreferrer">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        <span class="contact-copy">
+          <span class="contact-label">موقع المستودع</span>
+          <span class="contact-value">حماة</span>
+          <span class="location-link">افتح الموقع على خرائط Google</span>
+        </span>
+      </a>
+
+      <a class="contact-card" href="tel:0981994712">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7.2 3.8h3l1.5 4-2 1.7a15 15 0 0 0 4.8 4.8l1.7-2 4 1.5v3c0 1.1-.9 2-2 2C10.7 20.8 3.2 13.3 3.2 5.8c0-1.1.9-2 2-2h2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="contact-copy">
+          <span class="contact-label">اتصال بفريق الدعم</span>
+          <span class="contact-value" dir="ltr">0981994712</span>
+          <span class="contact-hint">اضغط للاتصال</span>
+        </span>
+      </a>
+
+      <a class="contact-card" href="https://wa.me/963981994712" target="_blank" rel="noopener noreferrer">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20 11.7a8.1 8.1 0 0 1-12 7.1L4 20l1.2-3.8A8.1 8.1 0 1 1 20 11.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.2 8.2c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.6.7c.5 1 1.3 1.7 2.3 2.2l.7-.7c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.6v.5c0 .3-.1.6-.5.8-.4.2-1 .4-1.6.3-1-.1-2.2-.7-3.5-1.9-1.3-1.2-2-2.5-2.2-3.5-.1-.7.1-1.3.5-1.7Z" fill="currentColor"/></svg>
+        </span>
+        <span class="contact-copy">
+          <span class="contact-label">واتساب فريق الدعم</span>
+          <span class="contact-value">تواصل معنا</span>
+          <span class="contact-hint" dir="ltr">0981994712</span>
+        </span>
+      </a>
+
+      <a class="contact-card" href="https://www.instagram.com/al_nawaa2/" target="_blank" rel="noopener noreferrer">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><circle cx="17.6" cy="6.8" r="1" fill="currentColor"/></svg>
+        </span>
+        <span class="contact-copy">
+          <span class="contact-label">تابعونا على إنستغرام</span>
+          <span class="contact-value" dir="ltr">@al_nawaa2</span>
+          <span class="contact-hint">أخبارنا وأعمالنا</span>
+        </span>
+      </a>
+    </section>
+    <footer class="page-footer">النواة · مساحات تُشبهك</footer>
+  </main>
+</body>
+</html>

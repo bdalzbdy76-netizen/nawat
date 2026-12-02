@@ -1,4 +1,5 @@
 const { createHash } = require('crypto');
+const { GoogleGenAI } = require('@google/genai');
 const stylePresets = require('./style-presets');
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -91,12 +92,22 @@ module.exports = async function handler(req, res) {
 
   const imageBase64 = body && body.image;
   const mimeType = body && body.mimeType;
-  const styleKey = body && body.style;
-  const deviceId = body && body.deviceId;
-  if (typeof imageBase64 !== 'string' || typeof mimeType !== 'string'
-    || typeof styleKey !== 'string'
-    || typeof deviceId !== 'string' || deviceId.length < 16 || deviceId.length > 128) {
-    return res.status(400).json({ error: 'أرسل صورة ومفتاح نمط التصميم ومعرّف الجهاز.' });
+  const styleKey = readStringField(body, ['styleKey', 'style']);
+  const deviceId = readStringField(body, ['deviceId', 'device_id']);
+  const missingFields = [];
+  if (typeof imageBase64 !== 'string' || imageBase64.trim() === '') missingFields.push('image');
+  if (!styleKey) missingFields.push('styleKey (or style)');
+  if (!deviceId) missingFields.push('deviceId (or device_id)');
+  if (missingFields.length > 0) {
+    return res.status(400).json({
+      error: `الحقول المطلوبة مفقودة أو فارغة: ${missingFields.join(', ')}.`
+    });
+  }
+  if (typeof mimeType !== 'string' || mimeType.trim() === '') {
+    return res.status(400).json({ error: 'الحقل المطلوب مفقود أو فارغ: mimeType.' });
+  }
+  if (deviceId.length < 16 || deviceId.length > 128) {
+    return res.status(400).json({ error: 'معرّف الجهاز يجب أن يتراوح طوله بين 16 و128 محرفًا.' });
   }
   if (!Object.prototype.hasOwnProperty.call(stylePresets, styleKey)) {
     return res.status(400).json({ error: 'نمط التصميم غير مدعوم.' });
@@ -155,8 +166,8 @@ module.exports = async function handler(req, res) {
     return res.status(429).json({ error: 'تم تجاوز الحد العام اليومي لتصميم الصور. حاول مرة أخرى غدًا.' });
   }
 
-  if (!process.env.OPENAI_API_KEY) {
-    return res.status(503).json({ error: 'خدمة التصميم غير مهيأة بعد. أضف OPENAI_API_KEY في إعدادات Vercel.' });
+  if (!isConfiguredGeminiKey(process.env.GEMINI_API_KEY)) {
+    return res.status(503).json({ error: 'خدمة التصميم غير مهيأة بعد. أضف GEMINI_API_KEY في إعدادات Vercel.' });
   }
 
   const base64 = imageBase64.replace(/^data:image\/(?:jpeg|png|webp);base64,/, '');
@@ -172,76 +183,97 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'تعذر التحقق من الصورة أو أن حجمها أكبر من 3 MB بعد تجهيزها.' });
   }
 
+  const roomTypes = {
+    living: 'living room',
+    bedroom: 'bedroom',
+    kitchen: 'kitchen'
+  };
+  const materialLevels = {
+    منخفضة: 'budget-conscious, durable materials',
+    متوسطة: 'mid-range, balanced materials',
+    فخمة: 'premium, refined materials'
+  };
+  const roomType = roomTypes[readStringField(body, ['roomType'])] || 'the space shown in the image';
+  const material = materialLevels[readStringField(body, ['material'])] || 'balanced, durable materials';
+  const lighting = readStringField(body, ['lighting']);
+  const brightnessValue = Number(body && body.brightness);
+  const brightness = Number.isFinite(brightnessValue) && brightnessValue >= 65 && brightnessValue <= 135
+    ? Math.round(brightnessValue)
+    : 100;
   const prompt = [
     'Photorealistically redesign the uploaded photo of a real space according to this style. The image may show a room, apartment, house exterior, office, or another architectural space:',
+    `Room type: ${roomType}.`,
     stylePresets[styleKey],
+    `Use ${material}.`,
+    ...(lighting && lighting.length <= 60 ? [`Lighting requirements: ${lighting}.`] : []),
+    `Set the perceived exposure to approximately ${brightness}% while preserving natural details and color.`,
     'First identify the kind of space in the image. Preserve its recognizable architecture, dimensions, camera viewpoint, perspective, doors, windows, openings, and fixed structural elements. Never add, remove, or move walls, doors, or windows. Apply the requested finishes, furniture, landscaping, and lighting only where appropriate for that type of space. Return one realistic edited photograph without text, labels, borders, or a collage.'
   ].join('\n\n');
 
-  const formData = new FormData();
-  formData.append('model', 'gpt-image-2.5-sunburst');
-  formData.append('prompt', prompt);
-  formData.append('quality', 'medium');
-  formData.append('size', 'auto');
-  const fileExtension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
-  formData.append('image', new Blob([imageBytes], { type: mimeType }), `room-image.${fileExtension}`);
-
-  let providerResponse;
-  try {
-    providerResponse = await fetch('https://api.openai.com/v1/images/edits', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      body: formData
-    });
-  } catch (error) {
-    console.error('Image provider request failed:', error.message);
-    return res.status(502).json({ error: 'تعذر الاتصال بخدمة تعديل الصور. حاول مرة أخرى.' });
-  }
-
-  if (!providerResponse.ok) {
-    let providerErrorDetail = '';
-    try {
-      const errorResult = await providerResponse.json();
-      const providerError = errorResult && errorResult.error;
-      if (typeof providerError === 'string') {
-        providerErrorDetail = providerError;
-      } else if (providerError) {
-        providerErrorDetail = JSON.stringify(providerError);
-      }
-    } catch (error) {
-      console.error('Image provider returned an unreadable error response:', providerResponse.status);
-    }
-
-    console.error('Image provider rejected the request:', providerResponse.status, providerErrorDetail);
-    const statusMessage = providerResponse.status === 401 || providerResponse.status === 403
-      ? 'مفتاح خدمة تعديل الصور غير صالح أو لا يملك الصلاحية المطلوبة'
-      : providerResponse.status === 429
-        ? 'الخدمة مشغولة أو تم تجاوز حد الاستخدام'
-        : 'لم تتمكن خدمة OpenAI من تعديل الصورة';
-    const detail = providerErrorDetail ? `: ${providerErrorDetail}` : '';
-    const errorMessage = `${statusMessage} (الحالة ${providerResponse.status})${detail}`;
-    return res.status(providerResponse.status === 429 ? 429 : 502).json({ error: errorMessage });
-  }
-
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   let result;
   try {
-    result = await providerResponse.json();
+    result = await ai.models.generateContent({
+      model: 'gemini-2.5-flash-image',
+      contents: [{
+        role: 'user',
+        parts: [
+          {
+            inlineData: {
+              mimeType,
+              data: imageBytes.toString('base64')
+            }
+          },
+          { text: prompt }
+        ]
+      }],
+      config: {
+        responseModalities: ['IMAGE'],
+        abortSignal: AbortSignal.timeout(120_000)
+      }
+    });
   } catch (error) {
-    console.error('Image provider returned an unreadable response:', providerResponse.status);
-    return res.status(502).json({ error: 'وصل رد غير مفهوم من خدمة تعديل الصور.' });
+    const status = Number(error && (error.status || error.statusCode));
+    console.error('Gemini image generation request failed:', {
+      status: Number.isInteger(status) ? status : undefined,
+      message: error && error.message ? error.message : 'Unknown Gemini error'
+    });
+    return res.status(status === 429 ? 429 : 502).json({
+      error: status === 429
+        ? 'تم تجاوز حد الاستخدام لدى خدمة التصميم. حاول لاحقًا.'
+        : status === 401 || status === 403
+          ? 'مفتاح Gemini غير صالح أو لا يملك صلاحية استخدام نموذج الصور.'
+          : 'تعذر الاتصال بخدمة التصميم أو إنشاء الصورة. حاول مرة أخرى.'
+    });
   }
 
-  const imageEntry = result && Array.isArray(result.data) ? result.data[0] : null;
-  const editedImage = imageEntry && typeof imageEntry.b64_json === 'string' && imageEntry.b64_json.length > 0
-    ? `data:image/png;base64,${imageEntry.b64_json}`
-    : imageEntry && typeof imageEntry.url === 'string' && imageEntry.url.length > 0
-      ? imageEntry.url
-      : '';
+  const imagePart = result.candidates
+    ?.flatMap((candidate) => candidate.content?.parts || [])
+    .find((part) => part.inlineData && typeof part.inlineData.data === 'string');
+  const imageData = imagePart && imagePart.inlineData.data;
+  const imageMimeType = imagePart && imagePart.inlineData.mimeType || 'image/png';
 
-  if (!editedImage) {
-    console.error('Image provider response did not contain an edited image.');
+  if (!imageData || !imageMimeType.startsWith('image/')) {
+    console.error('Gemini response did not contain an image part.');
     return res.status(502).json({ error: 'لم تُرجع خدمة التصميم صورة معدّلة. حاول مرة أخرى.' });
   }
 
-  return res.status(200).json({ image: editedImage });
+  return res.status(200).json({
+    image: `data:${imageMimeType};base64,${imageData}`
+  });
 };
+
+function readStringField(body, fieldNames) {
+  if (!body || typeof body !== 'object') return '';
+  for (const fieldName of fieldNames) {
+    const value = body[fieldName];
+    if (typeof value === 'string' && value.trim() !== '') return value.trim();
+  }
+  return '';
+}
+
+function isConfiguredGeminiKey(value) {
+  if (typeof value !== 'string' || value.trim() === '') return false;
+  const key = value.trim().toLowerCase();
+  return !/(your|replace|change|insert|example|dummy|placeholder|default|not-configured)|<|>|\.\.\./.test(key);
+}

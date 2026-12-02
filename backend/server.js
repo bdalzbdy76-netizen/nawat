@@ -1,12 +1,15 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
+import { GoogleGenAI } from '@google/genai';
 import multer from 'multer';
-import OpenAI from 'openai';
+import sharp from 'sharp';
+import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
+const projectDirectory = path.resolve(backendDirectory, '..');
 dotenv.config({ path: path.join(backendDirectory, '.env') });
 
 const app = express();
@@ -14,9 +17,19 @@ const port = Number.parseInt(process.env.PORT || '3000', 10);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT must be an integer between 1 and 65535.');
 }
+const localIpv4Addresses = Object.values(networkInterfaces())
+  .flatMap((interfaces) => interfaces || [])
+  .filter((networkInterface) => networkInterface.family === 'IPv4' && !networkInterface.internal)
+  .map((networkInterface) => networkInterface.address);
 const allowedOrigins = new Set([
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
   'http://127.0.0.1:5500',
-  'http://localhost:5500'
+  'http://localhost:5500',
+  ...localIpv4Addresses.flatMap((address) => [
+    `http://${address}:${port}`,
+    `http://${address}:5500`
+  ])
 ]);
 const maximumImageBytes = 10 * 1024 * 1024;
 const upload = multer({
@@ -24,8 +37,10 @@ const upload = multer({
   limits: {
     fileSize: maximumImageBytes,
     files: 1,
-    fields: 5,
-    parts: 6
+    fields: 7,
+    parts: 8,
+    fieldSize: 1024,
+    fieldNameSize: 100
   },
   fileFilter(req, file, callback) {
     const supportedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -75,17 +90,39 @@ app.use((req, res, next) => {
   next();
 });
 
+const activeApiResponses = new Set();
+app.use('/api/edit-room', (req, res, next) => {
+  activeApiResponses.add(res);
+  const removeResponse = () => activeApiResponses.delete(res);
+  res.once('finish', removeResponse);
+  res.once('close', removeResponse);
+  next();
+});
+
 app.get('/health', (req, res) => {
   res.status(200).json({ success: true, status: 'ready' });
 });
 
+app.get('/', (req, res) => {
+  res.sendFile(path.join(projectDirectory, 'index.html'));
+});
+
+app.get('/simulator.html', (req, res) => {
+  res.sendFile(path.join(projectDirectory, 'simulator.html'));
+});
+
+app.get('/how-it-works.html', (req, res) => {
+  res.sendFile(path.join(projectDirectory, 'how-it-works.html'));
+});
+
+app.get('/repository.html', (req, res) => {
+  res.sendFile(path.join(projectDirectory, 'repository.html'));
+});
+
+app.use('/assets', express.static(path.join(projectDirectory, 'assets')));
+
 app.post('/api/edit-room', upload.single('image'), async (req, res, next) => {
   try {
-    if (!process.env.OPENAI_API_KEY) {
-      res.status(503).json({ success: false, error: 'أضف مفتاح OPENAI_API_KEY إلى ملف backend/.env ثم أعد تشغيل الخادم.' });
-      return;
-    }
-
     if (!req.file) {
       res.status(400).json({ success: false, error: 'أرفق صورة في الحقل image.' });
       return;
@@ -107,42 +144,77 @@ app.post('/api/edit-room', upload.single('image'), async (req, res, next) => {
       return;
     }
 
+    const designOptions = { roomType: req.body.roomType, style: req.body.style, material: req.body.material, lighting, brightness };
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!isConfiguredApiKey(apiKey)) {
+      await respondWithLocalDesign(req, res, designOptions);
+      return;
+    }
+
     const prompt = [
       `Edit the uploaded photograph of a ${roomType} into a highly realistic interior-design proposal.`,
       `Apply this design style: ${style}.`,
       `Use ${material}.`,
+      `The room type is ${roomType}.`,
       `Lighting requirements: ${lighting.spots} recessed spotlights and a target illumination of ${lighting.lux} lux.`,
       `Set the perceived exposure to approximately ${brightness}% of normal brightness while preserving natural details and color.`,
       'Preserve the exact room dimensions, architecture, wall positions, ceiling height, doors, windows, openings, fixed structural elements, camera viewpoint, perspective, and lens framing. Do not add, remove, resize, or move walls, doors, windows, or structural features.',
       'Apply finishes and lighting only where physically appropriate. Maintain realistic material texture, natural shadows, believable light falloff, and photographic color. Return one edited photograph with no text, labels, borders, or collage.'
     ].join('\n\n');
 
-    const openai = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
-      timeout: 120_000,
-      maxRetries: 0
-    });
-    const imageDataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
-    const result = await openai.images.edit({
-      model: 'gpt-image-2.5-sunburst',
-      images: [{ image_url: imageDataUrl }],
-      prompt,
-      output_format: 'png',
-      quality: 'medium',
-      size: 'auto'
+    const ai = new GoogleGenAI({ apiKey });
+    const result = await ai.models.generateContent({
+      model: 'gemini-2.5-flash-image',
+      contents: [{
+        role: 'user',
+        parts: [
+          {
+            inlineData: {
+              mimeType: req.file.mimetype,
+              data: req.file.buffer.toString('base64')
+            }
+          },
+          { text: prompt }
+        ]
+      }],
+      config: {
+        responseModalities: ['IMAGE'],
+        abortSignal: AbortSignal.timeout(120_000)
+      }
     });
 
-    const imageBase64 = result.data?.[0]?.b64_json;
-    if (!imageBase64) {
+    const imagePart = result.candidates
+      ?.flatMap((candidate) => candidate.content?.parts || [])
+      .find((part) => part.inlineData && typeof part.inlineData.data === 'string');
+    const imageBase64 = imagePart?.inlineData?.data;
+    const imageMimeType = imagePart?.inlineData?.mimeType || 'image/png';
+    if (!imageBase64 || !imageMimeType.startsWith('image/')) {
       res.status(502).json({ success: false, error: 'لم تُرجع خدمة الصور صورة معدّلة. حاول مرة أخرى.' });
       return;
     }
 
     res.status(200).json({
       success: true,
-      imageUrl: `data:image/png;base64,${imageBase64}`
+      imageUrl: `data:${imageMimeType};base64,${imageBase64}`
     });
   } catch (error) {
+    if (shouldUseLocalFallback(error)) {
+      console.error('[api/edit-room] Gemini request failed; falling back to local sharp processing:', getErrorDetails(error));
+      try {
+        const lighting = parseLighting(req.body.lighting);
+        await respondWithLocalDesign(req, res, {
+          roomType: req.body.roomType,
+          style: req.body.style,
+          material: req.body.material,
+          lighting,
+          brightness: Number(req.body.brightness)
+        });
+      } catch (localError) {
+        console.error('[api/edit-room] Local sharp fallback failed:', getErrorDetails(localError));
+        next(localError);
+      }
+      return;
+    }
     next(error);
   }
 });
@@ -153,9 +225,12 @@ app.use((req, res) => {
 
 app.use((error, req, res, next) => {
   if (res.headersSent) {
+    console.error(`[${req.method} ${req.originalUrl}] Error after response headers were sent:`, getErrorDetails(error));
     next(error);
     return;
   }
+
+  console.error(`[${req.method} ${req.originalUrl}] Request failed:`, getErrorDetails(error));
 
   if (error instanceof multer.MulterError) {
     const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
@@ -171,25 +246,29 @@ app.use((error, req, res, next) => {
     return;
   }
 
+  if (error && error.status === 422) {
+    res.status(422).json({ success: false, error: error.message });
+    return;
+  }
+
   if (error && error.status === 429) {
-    res.status(429).json({ success: false, error: 'تم تجاوز حد الاستخدام لدى خدمة OpenAI. حاول لاحقًا.' });
+    res.status(429).json({ success: false, error: 'تم تجاوز حد الاستخدام لدى خدمة التصميم. حاول لاحقًا.' });
     return;
   }
 
   if (error && (error.status === 401 || error.status === 403)) {
-    console.error('OpenAI rejected the backend credentials or model access:', error.status);
-    res.status(502).json({ success: false, error: 'مفتاح OpenAI غير صالح أو لا يملك صلاحية استخدام نموذج الصور.' });
+    console.error('Gemini rejected the backend credentials or model access:', error.status);
+    res.status(502).json({ success: false, error: 'مفتاح Gemini غير صالح أو لا يملك صلاحية استخدام نموذج الصور.' });
     return;
   }
 
   if (error && Number.isInteger(error.status) && error.status >= 400 && error.status < 500) {
-    console.error('OpenAI image edit request was rejected:', error.status);
-    res.status(502).json({ success: false, error: 'رفضت خدمة OpenAI طلب تعديل الصورة. تحقق من صلاحية النموذج وإعدادات الحساب.' });
+    console.error('Gemini image generation request was rejected:', error.status);
+    res.status(502).json({ success: false, error: 'رفضت خدمة Gemini طلب تعديل الصورة. تحقق من إعدادات الحساب والنموذج.' });
     return;
   }
 
-  console.error('Image edit request failed:', error && error.message ? error.message : 'Unknown error');
-  res.status(502).json({ success: false, error: 'تعذر الاتصال بخدمة تعديل الصور. تحقق من الإنترنت وحاول مرة أخرى.' });
+  res.status(502).json({ success: false, error: 'تعذر إكمال معالجة الصورة. تحقق من سجل الخادم لمعرفة السبب ثم حاول مرة أخرى.' });
 });
 
 function parseLighting(value) {
@@ -201,6 +280,99 @@ function parseLighting(value) {
   const lux = Number(match[2]);
   if (spots < 1 || spots > 200 || lux < 100 || lux > 2000) return null;
   return { spots, lux };
+}
+
+function isConfiguredApiKey(value) {
+  if (typeof value !== 'string' || value.trim() === '') return false;
+  const key = value.trim().toLowerCase();
+  return !/(your|replace|change|insert|example|dummy|placeholder|default|not-configured)|<|>|\.\.\./.test(key);
+}
+
+function shouldUseLocalFallback(error) {
+  const code = String(error && (error.code || (error.error && error.error.code)) || '').toUpperCase();
+  return ['RESOURCE_EXHAUSTED', 'UNAUTHENTICATED', 'PERMISSION_DENIED'].includes(code)
+    || Boolean(error && [401, 403, 429].includes(error.status));
+}
+
+function getErrorDetails(error) {
+  return {
+    name: error && error.name ? error.name : 'Error',
+    message: error && error.message ? error.message : String(error),
+    status: error && Number.isInteger(error.status) ? error.status : undefined,
+    code: error && error.code ? error.code : undefined,
+    cause: error && error.cause ? {
+      name: error.cause.name || 'Error',
+      message: error.cause.message || String(error.cause),
+      code: error.cause.code || undefined
+    } : undefined
+  };
+}
+
+async function respondWithLocalDesign(req, res, options) {
+  try {
+    await createLocalDesignResponse(req, res, options);
+  } catch (error) {
+    const processingError = new Error('تعذرت معالجة الصورة محليًا. تأكد من سلامة الصورة وحاول بملف أصغر أو أوضح.', { cause: error });
+    processingError.status = 422;
+    throw processingError;
+  }
+}
+
+async function createLocalDesignResponse(req, res, options) {
+  const normalized = await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
+    .rotate()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = normalized.info;
+  const styleLooks = {
+    'warm-hidden': { tint: '#f4dcb8', saturation: 1.05 },
+    'modern-spots': { tint: '#dce4e7', saturation: 0.99 },
+    'economic-gypsum': { tint: '#eee7d9', saturation: 0.94 },
+    'neutral-practical': { tint: '#e8e4d7', saturation: 1 }
+  };
+  const roomTints = { living: '#fff2dd', bedroom: '#f5e4d5', kitchen: '#e4eceb' };
+  const materialAdjustments = {
+    منخفضة: { saturation: 0.96, tintOpacity: 0.07 },
+    متوسطة: { saturation: 1, tintOpacity: 0.1 },
+    فخمة: { saturation: 1.06, tintOpacity: 0.14 }
+  };
+  const style = styleLooks[options.style];
+  const material = materialAdjustments[options.material];
+  const exposure = (options.brightness / 100) * (0.92 + options.lighting.lux / 2500);
+  const spotCount = Math.min(options.lighting.spots, 24);
+  const columns = Math.max(1, Math.ceil(Math.sqrt(spotCount * width / height)));
+  const rows = Math.ceil(spotCount / columns);
+  const radius = Math.max(18, Math.round(Math.min(width, height) * (0.1 + options.lighting.lux / 10000)));
+  const spotLights = Array.from({ length: spotCount }, (_, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const x = Math.round(((column + 0.5) / columns) * width);
+    const y = Math.round(((row + 0.5) / rows) * height);
+    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="url(#spot)" opacity="0.28"/>`;
+  }).join('');
+  const lightingOverlay = Buffer.from(
+    `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="spot"><stop offset="0" stop-color="#fff5dc" stop-opacity="0.72"/><stop offset="1" stop-color="#fff5dc" stop-opacity="0"/></radialGradient></defs>${spotLights}</svg>`
+  );
+  const tintOverlay = Buffer.from(
+    `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="${style.tint}" opacity="${material.tintOpacity}"/><rect width="100%" height="100%" fill="${roomTints[options.roomType]}" opacity="0.035"/></svg>`
+  );
+  const image = await sharp(normalized.data)
+    .modulate({
+      brightness: Math.max(0.65, Math.min(1.35, exposure)),
+      saturation: style.saturation * material.saturation
+    })
+    .composite([
+      { input: tintOverlay, blend: 'soft-light' },
+      { input: lightingOverlay, blend: 'screen' }
+    ])
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toBuffer();
+
+  res.status(200).json({
+    success: true,
+    mode: 'local-free',
+    imageUrl: `data:image/jpeg;base64,${image.toString('base64')}`,
+    note: 'تم التوليد بالوضع المجاني المحلي بدون بطاقة دفع'
+  });
 }
 
 function hasValidImageSignature(buffer, mimeType) {
@@ -219,6 +391,54 @@ function hasValidImageSignature(buffer, mimeType) {
     && buffer.toString('ascii', 8, 12) === 'WEBP';
 }
 
-app.listen(port, '127.0.0.1', () => {
-  console.log(`Nawat image backend listening on http://127.0.0.1:${port}`);
+const server = app.listen(port, '0.0.0.0', () => {
+  console.log(`Nawat image backend listening on port ${port}`);
+});
+
+let fatalShutdownStarted = false;
+function handleFatalRuntimeError(eventName, error) {
+  if (fatalShutdownStarted) return;
+  fatalShutdownStarted = true;
+  console.error(`[fatal] ${eventName}:`, getErrorDetails(error));
+
+  for (const response of activeApiResponses) {
+    if (response.destroyed || response.writableEnded) continue;
+    if (response.headersSent) {
+      response.destroy();
+      continue;
+    }
+
+    try {
+      response.status(500).json({
+        success: false,
+        error: 'حدث خطأ داخلي أثناء معالجة الطلب. أعد تشغيل الخادم ثم حاول مرة أخرى.'
+      });
+    } catch (responseError) {
+      console.error('[fatal] Could not send the API error response:', getErrorDetails(responseError));
+      response.destroy();
+    }
+  }
+
+  process.exitCode = 1;
+  const forcedExitTimer = setTimeout(() => {
+    console.error('[fatal] Server shutdown timed out; forcing process exit.');
+    process.exit(1);
+  }, 10_000);
+  server.close((closeError) => {
+    clearTimeout(forcedExitTimer);
+    if (closeError) console.error('[fatal] Error while closing the HTTP server:', getErrorDetails(closeError));
+  });
+}
+
+server.on('error', (error) => {
+  console.error('[server] Failed to listen:', getErrorDetails(error));
+  process.exit(1);
+});
+
+process.on('uncaughtException', (error) => {
+  handleFatalRuntimeError('uncaughtException', error);
+});
+
+process.on('unhandledRejection', (reason) => {
+  handleFatalRuntimeError('unhandledRejection', reason);
 });

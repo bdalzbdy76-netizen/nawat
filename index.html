@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#191815">
+  <meta http-equiv="refresh" content="0;url=simulator.html">
   <meta name="description" content="صمّم أي مساحة مع نواة. ارفع صورة شقتك أو منزلك أو مكتبك وجرّب تصورات التصميم والمواد.">
   <title>نواة | استوديو التصميم الداخلي</title>
+  <script>
+    window.location.replace(`simulator.html${window.location.search}${window.location.hash}`);
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -40,10 +44,14 @@
       --room-light: rgba(255, 248, 213, 0.98);
       --room-floor: #c7d3d4;
       --room-wall: #dfeae9;
+      --motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
     body {
       font-family: "Cairo", sans-serif;
       background:
@@ -281,16 +289,41 @@
     }
 
     .brand-mark {
+      position: relative;
       display: grid;
       width: 44px;
       height: 44px;
       place-items: center;
+      overflow: hidden;
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 14px;
       color: #d7bd91;
       background: linear-gradient(145deg, #25313a, #111a22);
-      font-size: 1.65rem;
-      font-weight: 700;
+    }
+
+    .brand-mark svg {
+      display: block;
+      width: 28px;
+      height: 28px;
+    }
+
+    .brand-mark img {
+      display: block;
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+
+    .brand-mark-image {
+      display: none !important;
+    }
+
+    .brand-mark.has-custom-logo .brand-mark-image {
+      display: block !important;
+    }
+
+    .brand-mark.has-custom-logo .brand-mark-fallback {
+      display: none;
     }
 
     .top-nav {
@@ -304,7 +337,7 @@
       padding: 10px 0;
       color: rgba(255,255,255,0.62);
       font-size: 0.9rem;
-      transition: color .2s ease;
+      transition: transform 240ms var(--motion-easing), opacity 240ms var(--motion-easing);
     }
 
     .nav-link:hover,
@@ -312,7 +345,7 @@
       color: #fff;
     }
 
-    .nav-link.active::after {
+    .nav-link::after {
       position: absolute;
       right: 0;
       bottom: 0;
@@ -321,6 +354,15 @@
       border-radius: 99px;
       background: #59cad4;
       content: "";
+      opacity: 0;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: opacity 240ms var(--motion-easing), transform 240ms var(--motion-easing);
+    }
+
+    .nav-link.active::after {
+      opacity: 1;
+      transform: scaleX(1);
     }
 
     .project-heading {
@@ -722,8 +764,12 @@
       cursor: pointer;
     }
 
-    .photo-guide[open] .photo-guide-toggle {
-      margin-bottom: 10px;
+    .photo-guide {
+      position: relative;
+    }
+
+    .photo-guide[open] {
+      z-index: 5;
     }
 
     .studio-shell {
@@ -1148,8 +1194,7 @@
       .lux-pill { font-size: 0.68rem; }
       .hero-actions { width: 100%; }
       .hero-link { flex: 1; }
-      .photo-guide-items,
-      .ai-comparison { grid-template-columns: 1fr; }
+      .photo-guide-items { grid-template-columns: 1fr; }
       .style-option { width: 100%; }
     }
 
@@ -1593,6 +1638,216 @@
       .story-grid { grid-template-columns: 1fr; }
       .story-panel { border-radius: 19px; }
     }
+
+    header.border-b {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(25,24,21,0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    #visual-panel,
+    #calculator-panel,
+    #process-panel,
+    #warehouse-panel,
+    #contact-panel {
+      scroll-margin-top: 96px;
+    }
+
+    .top-nav .nav-link::after {
+      background: var(--champagne);
+    }
+
+    .studio-stage,
+    .studio-control-card,
+    #calculator-panel,
+    .project-heading,
+    .story-panel,
+    .story-card,
+    .warehouse-fact {
+      transition: transform 280ms var(--motion-easing), opacity 280ms var(--motion-easing);
+    }
+
+    .room-photo {
+      transition: filter 280ms var(--motion-easing), opacity 240ms var(--motion-easing), transform 280ms var(--motion-easing);
+    }
+
+    .room-photo.is-transitioning {
+      filter: blur(8px) brightness(var(--photo-brightness, 1)) saturate(var(--photo-saturation, .92));
+      opacity: 0.45;
+      transform: scale(0.99);
+    }
+
+    .top-nav .nav-link,
+    button,
+    .hero-link {
+      transition: transform 240ms var(--motion-easing), opacity 240ms var(--motion-easing);
+    }
+
+    button:active:not(:disabled),
+    .hero-link:active {
+      transform: scale(0.98);
+    }
+
+    .top-nav .nav-link.active {
+      transform: translateY(-1px);
+    }
+
+    .photo-guide-items {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      z-index: 10;
+      padding: 10px;
+      border: 1px solid rgba(215,189,145,0.22);
+      border-radius: 14px;
+      background: rgba(32,31,27,0.98);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.32);
+      filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      visibility: hidden;
+      transition: filter 280ms var(--motion-easing), transform 280ms var(--motion-easing), opacity 280ms var(--motion-easing), visibility 0s linear 280ms;
+    }
+
+    .photo-guide[open] .photo-guide-items {
+      filter: blur(0);
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .ai-result-actions,
+    .ai-comparison {
+      filter: blur(8px);
+      transform: translateY(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: filter 300ms var(--motion-easing), transform 300ms var(--motion-easing), opacity 300ms var(--motion-easing), visibility 0s linear 300ms;
+    }
+
+    .ai-result-actions.is-visible,
+    .ai-comparison.is-visible {
+      filter: blur(0);
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+
+    .ai-result-actions { min-height: 42px; }
+
+    .ai-comparison-slot {
+      position: relative;
+      min-height: clamp(170px, 22vw, 220px);
+    }
+
+    .ai-comparison {
+      position: absolute;
+      inset: 0;
+      align-content: start;
+    }
+
+    .ai-comparison-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      border: 1px dashed rgba(215,189,145,0.2);
+      border-radius: 13px;
+      color: rgba(248,243,234,0.42);
+      font-size: 0.78rem;
+      transition: opacity 240ms var(--motion-easing), visibility 0s linear 240ms;
+    }
+
+    .ai-comparison-slot.has-result .ai-comparison-placeholder {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .motion-ready .motion-reveal {
+      filter: blur(8px);
+      transform: translateY(10px);
+      opacity: 0.45;
+    }
+
+    .motion-ready .motion-reveal.is-visible {
+      filter: blur(0);
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      .studio-stage:hover,
+      .studio-control-card:hover,
+      #calculator-panel:hover,
+      .story-card:hover,
+      .warehouse-fact:hover {
+        transform: translateY(-2px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+
+      .motion-ready .motion-reveal,
+      .motion-ready .motion-reveal.is-visible {
+        filter: none;
+        transform: none;
+        opacity: 1;
+      }
+
+      button:active:not(:disabled),
+      .hero-link:active,
+      .top-nav .nav-link.active {
+        transform: none;
+      }
+
+      .studio-stage:hover,
+      .studio-control-card:hover,
+      #calculator-panel:hover,
+      .story-card:hover,
+      .warehouse-fact:hover,
+      .room-photo-frame:hover .room-photo,
+      .ai-result-actions,
+      .ai-comparison,
+      .photo-guide-items {
+        filter: none;
+        transform: none;
+      }
+
+      .room-photo.is-transitioning {
+        filter: brightness(var(--photo-brightness, 1)) saturate(var(--photo-saturation, .92));
+      }
+
+      .ai-comparison-placeholder {
+        transition-delay: 0s !important;
+      }
+
+      .photo-guide-items {
+        transition-delay: 0s !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#090e13] text-white antialiased" dir="rtl">
@@ -1600,15 +1855,21 @@
     <header class="border-b border-white/10">
       <div class="flex items-center justify-between gap-4 py-3">
         <a href="#" class="flex items-center gap-3 text-white no-underline" aria-label="نواة للتصميم الداخلي">
-          <span class="brand-mark">ن</span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="brand-mark-fallback" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21.2 8.5 9.1 22.8a6.1 6.1 0 0 0 4.7 10h6.1M26.8 39.5l12.1-14.3a6.1 6.1 0 0 0-4.7-10h-6.1M18.8 10.4l10.4 27.2" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="24" r="3.1" fill="#d7bd91"/>
+            </svg>
+            <img class="brand-mark-image" alt="">
+          </span>
           <span>
-            <span class="block text-base font-semibold">نواة</span>
+            <span class="block text-base font-semibold">النواة</span>
             <span class="block text-[10px] text-white/45">مساحات تُشبهك</span>
           </span>
         </a>
 
         <nav class="top-nav" aria-label="التنقل الرئيسي">
-          <button type="button" class="nav-link active" data-target="visual-panel">المحاكي</button>
+          <button type="button" class="nav-link active" data-target="visual-panel" aria-current="location">المحاكي</button>
           <button type="button" class="nav-link" data-target="process-panel">آلية العمل</button>
           <button type="button" class="nav-link" data-target="warehouse-panel">المستودع</button>
         </nav>
@@ -1756,18 +2017,21 @@
               <span class="upload-hint">عند اتصال الخلفية تُرسل الصورة لمزود الذكاء الاصطناعي وقد تُحتفظ بها وفق سياساته؛ أما المعاينة التجريبية المحلية فتُعالج داخل المتصفح فقط.</span>
             </div>
             <p id="aiDesignStatus" class="ai-status" role="status" aria-live="polite">النتيجة تصور مقترح، وليست مخططًا تنفيذيًا أو ضمانًا لتطابق كل التفاصيل.</p>
-            <div id="aiResultActions" class="ai-result-actions" hidden>
+            <div id="aiResultActions" class="ai-result-actions" aria-hidden="true">
               <button id="toggleAiResultBtn" type="button" class="ai-view-btn">عرض الصورة الأصلية</button>
               <a id="downloadAiResultBtn" class="ai-download-btn inline-flex items-center" download="nawa-ai-room-design.png">تنزيل التصميم</a>
             </div>
-            <div id="aiComparison" class="ai-comparison" hidden aria-label="مقارنة الصورة قبل وبعد التصميم">
-              <div class="ai-comparison-panel">
-                <div class="ai-comparison-label"><span>قبل</span><span>الصورة الأصلية</span></div>
-                <img id="aiComparisonOriginal" class="ai-comparison-image" alt="الصورة الأصلية قبل التصميم">
-              </div>
-              <div class="ai-comparison-panel">
-                <div class="ai-comparison-label"><span>بعد</span><span>التصميم المقترح</span></div>
-                <img id="aiComparisonGenerated" class="ai-comparison-image" alt="الصورة بعد المعالجة المقترحة">
+            <div class="ai-comparison-slot">
+              <p class="ai-comparison-placeholder" aria-hidden="true">ستظهر المقارنة هنا بعد إنشاء التصميم</p>
+              <div id="aiComparison" class="ai-comparison" aria-hidden="true" aria-label="مقارنة الصورة قبل وبعد التصميم">
+                <div class="ai-comparison-panel">
+                  <div class="ai-comparison-label"><span>قبل</span><span>الصورة الأصلية</span></div>
+                  <img id="aiComparisonOriginal" class="ai-comparison-image" alt="الصورة الأصلية قبل التصميم">
+                </div>
+                <div class="ai-comparison-panel">
+                  <div class="ai-comparison-label"><span>بعد</span><span>التصميم المقترح</span></div>
+                  <img id="aiComparisonGenerated" class="ai-comparison-image" alt="الصورة بعد المعالجة المقترحة">
+                </div>
               </div>
             </div>
           </div>
@@ -1945,7 +2209,9 @@
   </div>
 
   <script>
-    const API_BASE_URL = ''; // Set to http://127.0.0.1:3000 to use backend/server.js; empty keeps the same-origin Vercel API.
+    const API_BASE_URL = window.location.port === '5500'
+      ? 'http://127.0.0.1:3000'
+      : window.location.origin;
     const API_ENDPOINT = `${API_BASE_URL.replace(/\/+$/, '')}/api/edit-room`;
     const USE_STANDALONE_BACKEND = Boolean(API_BASE_URL);
     const intensityInput = document.getElementById('intensity');
@@ -1981,6 +2247,7 @@
     const toggleAiResultBtn = document.getElementById('toggleAiResultBtn');
     const downloadAiResultBtn = document.getElementById('downloadAiResultBtn');
     const aiComparison = document.getElementById('aiComparison');
+    const aiComparisonSlot = document.querySelector('.ai-comparison-slot');
     const aiComparisonOriginal = document.getElementById('aiComparisonOriginal');
     const aiComparisonGenerated = document.getElementById('aiComparisonGenerated');
     const imageBrightnessInput = document.getElementById('imageBrightness');
@@ -1992,6 +2259,25 @@
     const contactWhatsappBtn = document.getElementById('contactWhatsappBtn');
     const toast = document.getElementById('toast');
     const navButtons = document.querySelectorAll('.top-nav .nav-link');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let roomImageTransitionVersion = 0;
+    const brandMark = document.querySelector('.brand-mark');
+    const brandMarkImage = document.querySelector('.brand-mark-image');
+    const localLogoCandidates = ['assets/nawat-logo.png', 'logo.svg', 'logo.png'];
+    let localLogoIndex = 0;
+    brandMarkImage.addEventListener('error', () => {
+      localLogoIndex++;
+      if (localLogoIndex < localLogoCandidates.length) {
+        brandMarkImage.src = new URL(localLogoCandidates[localLogoIndex], document.baseURI).href;
+      } else {
+        brandMark.classList.remove('has-custom-logo');
+        brandMarkImage.removeAttribute('src');
+      }
+    });
+    brandMarkImage.addEventListener('load', () => {
+      brandMark.classList.add('has-custom-logo');
+    });
+    brandMarkImage.src = new URL(localLogoCandidates[localLogoIndex], document.baseURI).href;
     const rooms = {
       living: {
         title: 'مجلس عائلي',
@@ -2076,6 +2362,48 @@
       }, isError ? 5000 : 2200);
     }
 
+    function setMotionVisibility(element, visible) {
+      element.setAttribute('aria-hidden', String(!visible));
+      if (prefersReducedMotion.matches) {
+        element.classList.toggle('is-visible', visible);
+        return;
+      }
+
+      if (visible) {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => element.classList.add('is-visible'));
+        });
+        return;
+      }
+
+      element.classList.remove('is-visible');
+    }
+
+    function setRoomImageSource(source) {
+      if (roomImage.getAttribute('src') === source) return;
+      if (prefersReducedMotion.matches) {
+        roomImageTransitionVersion++;
+        roomImage.classList.remove('is-transitioning');
+        roomImage.src = source;
+        return;
+      }
+
+      const transitionVersion = ++roomImageTransitionVersion;
+      const finishTransition = () => {
+        if (transitionVersion !== roomImageTransitionVersion) return;
+        window.requestAnimationFrame(() => {
+          if (transitionVersion === roomImageTransitionVersion) {
+            roomImage.classList.remove('is-transitioning');
+          }
+        });
+      };
+
+      roomImage.classList.add('is-transitioning');
+      roomImage.addEventListener('load', finishTransition, { once: true });
+      roomImage.addEventListener('error', finishTransition, { once: true });
+      roomImage.src = source;
+    }
+
     function updateRangeProgress(range) {
       const min = Number(range.min || 0);
       const max = Number(range.max || 100);
@@ -2115,10 +2443,10 @@
           : 'صورتك الخاصة · جاهزة للتصميم'
         : room.description;
       roomImage.alt = uploaded ? 'صورتك الأصلية للمساحة' : room.alt;
-      roomImage.src = uploaded ? uploaded.url : room.image;
+      setRoomImageSource(uploaded ? uploaded.url : room.image);
       uploadedImageName.textContent = uploaded ? uploaded.name : 'اعرض صورة مرجعية أو ارفع صورتك';
       resetRoomImageBtn.hidden = !uploaded;
-      aiResultActions.hidden = !aiGeneratedImages[roomKey];
+      setMotionVisibility(aiResultActions, Boolean(aiGeneratedImages[roomKey]));
       toggleAiResultBtn.textContent = 'عرض التصميم المُولّد';
       setAiDownloadResult(aiGeneratedImages[roomKey] || '');
       photoBadge.textContent = uploaded ? 'صورتك الأصلية' : 'صورة مرجعية';
@@ -2235,11 +2563,11 @@
       generatedDesignModes[roomKey] = 'demo';
       if (activeRoom === roomKey) {
         showingGeneratedImage = true;
-        roomImage.src = demoImage;
+        setRoomImageSource(demoImage);
         roomImage.alt = 'معاينة بصرية تجريبية للصورة وليست تصميمًا مولّدًا بالذكاء الاصطناعي';
         roomDescription.textContent = 'معاينة بصرية تجريبية · فلاتر وإضاءة داخل المتصفح وليست توليدًا بالذكاء الاصطناعي';
         photoBadge.textContent = 'معاينة تجريبية';
-        aiResultActions.hidden = false;
+        setMotionVisibility(aiResultActions, true);
         toggleAiResultBtn.textContent = 'عرض الصورة الأصلية';
         setAiDownloadResult(demoImage);
         updateAiComparison(roomKey);
@@ -2252,7 +2580,8 @@
       const uploaded = uploadedRoomImages[roomKey];
       const generated = aiGeneratedImages[roomKey];
       const hasComparison = Boolean(uploaded && generated);
-      aiComparison.hidden = !hasComparison;
+      aiComparisonSlot.classList.toggle('has-result', hasComparison);
+      setMotionVisibility(aiComparison, hasComparison);
       if (hasComparison) {
         aiComparisonOriginal.src = uploaded.url;
         aiComparisonGenerated.src = generated;
@@ -2465,11 +2794,11 @@
         generatedDesignModes[roomKey] = 'ai';
         if (activeRoom === roomKey) {
           showingGeneratedImage = true;
-          roomImage.src = aiGeneratedImages[roomKey];
+          setRoomImageSource(aiGeneratedImages[roomKey]);
           roomImage.alt = 'التصميم المُولّد بالذكاء الاصطناعي لمساحتك';
           roomDescription.textContent = 'تصميم مولّد بالذكاء الاصطناعي · اضغط للمقارنة';
           photoBadge.textContent = 'تصميم بالذكاء الاصطناعي';
-          aiResultActions.hidden = false;
+          setMotionVisibility(aiResultActions, true);
           toggleAiResultBtn.textContent = 'عرض الصورة الأصلية';
           setAiDownloadResult(aiGeneratedImages[roomKey]);
           updateAiComparison(roomKey);
@@ -2660,15 +2989,63 @@
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     }
 
+    function setActiveNavigation(targetId) {
+      navButtons.forEach((button) => {
+        const isActive = button.dataset.target === targetId;
+        button.classList.toggle('active', isActive);
+        if (isActive) button.setAttribute('aria-current', 'location');
+        else button.removeAttribute('aria-current');
+      });
+    }
+
     navButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const target = document.getElementById(button.dataset.target);
         if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          navButtons.forEach((navButton) => navButton.classList.toggle('active', navButton === button));
+          target.scrollIntoView({
+            behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+            block: 'start'
+          });
+          setActiveNavigation(button.dataset.target);
         }
       });
     });
+
+    if ('IntersectionObserver' in window) {
+      const navigationObserver = new IntersectionObserver((entries) => {
+        const activeEntry = entries.find((entry) => entry.isIntersecting);
+        if (activeEntry) setActiveNavigation(activeEntry.target.id);
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+      navButtons.forEach((button) => {
+        const section = document.getElementById(button.dataset.target);
+        if (section) navigationObserver.observe(section);
+      });
+    }
+
+    if (!prefersReducedMotion.matches && 'IntersectionObserver' in window) {
+      const motionTargets = document.querySelectorAll(
+        '.project-heading, .studio-stage, .studio-control-card, #calculator-panel, .story-panel'
+      );
+      if (motionTargets.length) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.08 });
+        motionTargets.forEach((target) => {
+          target.classList.add('motion-reveal');
+          const bounds = target.getBoundingClientRect();
+          if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+            target.classList.add('is-visible');
+          } else {
+            revealObserver.observe(target);
+          }
+        });
+        document.documentElement.classList.add('motion-ready');
+      }
+    }
 
     roomButtons.forEach((button) => {
       button.addEventListener('click', () => {
@@ -2767,7 +3144,7 @@
       if (!generated || !uploaded) return;
       showingGeneratedImage = !showingGeneratedImage;
       const isDemo = generatedDesignModes[activeRoom] === 'demo';
-      roomImage.src = showingGeneratedImage ? generated : uploaded.url;
+      setRoomImageSource(showingGeneratedImage ? generated : uploaded.url);
       roomImage.alt = showingGeneratedImage
         ? isDemo
           ? 'معاينة بصرية تجريبية وليست تصميمًا مولّدًا بالذكاء الاصطناعي'

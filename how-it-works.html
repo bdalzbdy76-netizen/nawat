@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191815">
+  <meta name="description" content="تعرف إلى خطوات تصميم المساحة، والمعالجة المحلية المجانية، والربط السحابي في النواة.">
+  <title>آلية العمل | النواة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #191815;
+      --panel: rgba(39,37,32,.88);
+      --line: rgba(231,220,199,.13);
+      --text: #f5f0e6;
+      --muted: rgba(248,243,234,.62);
+      --gold: #c7aa78;
+      --ease: cubic-bezier(.22,1,.36,1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: "Cairo",sans-serif;
+      background: radial-gradient(circle at 50% -10%,rgba(199,170,120,.12),transparent 38%),linear-gradient(180deg,#201e1a,var(--page));
+    }
+    .page-width { width: min(1120px,calc(100% - 40px)); margin-inline: auto; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: 1px solid var(--line);
+      background: rgba(25,24,21,.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .header-inner { display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:74px; }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--text); text-decoration:none; white-space:nowrap; }
+    .brand-mark { display:grid; width:44px; height:44px; place-items:center; overflow:hidden; border:1px solid rgba(215,198,168,.24); border-radius:14px; background:linear-gradient(145deg,#39352d,#24221e); }
+    .brand-mark img { width:38px; height:38px; object-fit:contain; }
+    .brand-mark svg { width:28px; height:28px; color:#e6d3ad; }
+    .brand-name { display:block; font-size:1rem; font-weight:700; line-height:1.45; }
+    .brand-tagline { display:block; color:rgba(255,255,255,.48); font-size:.65rem; }
+    .main-nav { display:flex; align-items:center; gap:clamp(14px,3vw,32px); }
+    .main-nav a { position:relative; padding:24px 0 21px; color:var(--muted); font-size:.84rem; text-decoration:none; transition:color 240ms var(--ease),transform 240ms var(--ease); }
+    .main-nav a::after { position:absolute; right:0; bottom:14px; left:0; height:2px; border-radius:9px; background:var(--gold); content:""; opacity:0; transform:scaleX(0); transform-origin:right; transition:transform 260ms var(--ease),opacity 260ms var(--ease); }
+    .main-nav a:hover,.main-nav a[aria-current="page"] { color:var(--text); }
+    .main-nav a[aria-current="page"]::after { opacity:1; transform:scaleX(1); }
+    main { padding-block:clamp(36px,7vw,78px) 72px; }
+    .eyebrow { color:var(--gold); font-size:.78rem; font-weight:700; }
+    h1 { max-width:760px; margin:9px 0 12px; font-size:clamp(2rem,4vw,3.2rem); line-height:1.35; }
+    .intro { max-width:720px; margin:0; color:var(--muted); font-size:1rem; line-height:1.9; }
+    .steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:34px; }
+    .card { min-width:0; padding:22px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(145deg,rgba(43,41,36,.94),rgba(32,31,27,.94)); }
+    .step-number { display:grid; width:38px; height:38px; place-items:center; border:1px solid rgba(199,170,120,.25); border-radius:13px; color:#ead9bc; background:rgba(199,170,120,.1); font-weight:700; }
+    h2 { margin:14px 0 6px; font-size:1.08rem; }
+    .card p,.mode-card p { margin:0; color:var(--muted); font-size:.86rem; line-height:1.85; }
+    .modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .mode-card { padding:23px; border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.025); }
+    .mode-card.local { border-color:rgba(199,170,120,.34); background:linear-gradient(145deg,rgba(199,170,120,.1),rgba(255,255,255,.025)); }
+    .mode-label { display:inline-flex; align-items:center; gap:8px; margin-bottom:11px; color:#ead9bc; font-size:.76rem; font-weight:700; }
+    .mode-dot { width:8px; height:8px; border-radius:50%; background:#a7d6a5; box-shadow:0 0 12px rgba(167,214,165,.55); }
+    .mode-card.cloud .mode-dot { background:#83bfca; box-shadow:0 0 12px rgba(131,191,202,.55); }
+    .endpoint { display:inline-block; margin-top:13px; padding:7px 10px; border:1px solid rgba(199,170,120,.2); border-radius:9px; color:#e6d3ad; background:rgba(0,0,0,.18); direction:ltr; font: .78rem ui-monospace,Consolas,monospace; }
+    .notice { margin-top:16px; padding:15px 18px; border-right:3px solid var(--gold); border-radius:12px; color:var(--muted); background:rgba(199,170,120,.07); font-size:.82rem; line-height:1.8; }
+    .page-cta { display:inline-flex; margin-top:24px; padding:11px 17px; border:1px solid rgba(199,170,120,.5); border-radius:12px; color:#28251f; background:linear-gradient(135deg,#dbc99f,#b59663); font-size:.86rem; font-weight:700; text-decoration:none; transition:transform 240ms var(--ease); }
+    .page-cta:active { transform:scale(.98); }
+    .reveal { transition:filter 300ms var(--ease),transform 300ms var(--ease),opacity 300ms var(--ease); }
+    .motion-ready .reveal:not(.is-visible) { filter:blur(8px); transform:translateY(10px); opacity:.45; }
+    .motion-ready .reveal.is-visible { filter:blur(0); transform:translateY(0); opacity:1; }
+    @media (max-width:700px) {
+      .page-width { width:min(100% - 28px,560px); }
+      .header-inner { align-items:flex-start; flex-direction:column; gap:4px; padding-top:10px; }
+      .main-nav { width:100%; justify-content:space-between; gap:10px; }
+      .main-nav a { padding:10px 0 15px; font-size:.78rem; }
+      .main-nav a::after { bottom:7px; }
+      .steps,.modes { grid-template-columns:1fr; }
+      .steps { margin-top:24px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; }
+      .motion-ready .reveal:not(.is-visible),.motion-ready .reveal.is-visible { filter:none; transform:none; opacity:1; }
+    }
+  </style>
+</head>
+<body dir="rtl">
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="brand" href="simulator.html" aria-label="النواة، العودة إلى المحاكي">
+        <span class="brand-mark">
+          <img src="assets/nawat-logo.png" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+          <svg hidden viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21 8 9 23a6 6 0 0 0 5 10h6M27 40l12-15a6 6 0 0 0-5-10h-6M19 10l10 28" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="3" fill="#c7aa78"/></svg>
+        </span>
+        <span><span class="brand-name">النواة</span><span class="brand-tagline">مساحات تُشبهك</span></span>
+      </a>
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        <a href="simulator.html">المحاكي</a>
+        <a href="how-it-works.html" aria-current="page">آلية العمل</a>
+        <a href="repository.html">المستودع</a>
+      </nav>
+    </div>
+  </header>
+  <main class="page-width">
+    <section class="reveal">
+      <div class="eyebrow">رحلة التصميم · بخطوات واضحة</div>
+      <h1>من صورة الغرفة إلى تصور جاهز للمراجعة</h1>
+      <p class="intro">اختر المساحة وإعداداتها، ثم عاين نتيجة التصميم. إذا لم يتوفر اتصال مدفوع صالح، ينتقل الخادم تلقائيًا إلى المعالجة المحلية المجانية.</p>
+    </section>
+    <section class="steps" aria-label="خطوات العمل">
+      <article class="card reveal">
+        <span class="step-number">01</span>
+        <h2>ارفع الصورة واضبط الخيارات</h2>
+        <p>اختر نوع الغرفة، مستوى الخامات، نمط التصميم، وعدد الإضاءات والسطوع.</p>
+      </article>
+      <article class="card reveal">
+        <span class="step-number">02</span>
+        <h2>إرسال آمن إلى الخلفية</h2>
+        <p>يرسل المتصفح الصورة والخيارات إلى مسار المشروع، حيث تُفحص صيغة الملف ومدخلات التصميم.</p>
+        <span class="endpoint">POST /api/edit-room</span>
+      </article>
+      <article class="card reveal">
+        <span class="step-number">03</span>
+        <h2>اعرض النتيجة وقارنها</h2>
+        <p>تظهر الصورة المعالجة في المعاينة، مع إمكان عرض الأصل أو النتيجة وتنزيلها.</p>
+      </article>
+    </section>
+    <section class="modes" aria-label="طرق المعالجة">
+      <article class="mode-card local reveal">
+        <span class="mode-label"><span class="mode-dot"></span>وضع مجاني محلي · local-free</span>
+        <h2>المعالجة عبر sharp</h2>
+        <p>عند غياب مفتاح Gemini أو تعذر الفوترة، يعالج الخادم الصورة محليًا باستخدام sharp: يراعي خيارات الغرفة والخامة والإضاءة والسطوع، ثم يعيد JPEG. لا تُرسل الصورة إلى مزود خارجي في هذا المسار.</p>
+      </article>
+      <article class="mode-card cloud reveal">
+        <span class="mode-label"><span class="mode-dot"></span>المعالجة السحابية</span>
+        <h2>عند توافر إعداد صالح</h2>
+        <p>إذا كان المفتاح صالحًا وتوافرت صلاحية الخدمة، تُرسل الصورة إلى Gemini لإنشاء تصور التصميم. أخطاء المفتاح أو الرصيد والفوترة تعيد الطلب تلقائيًا إلى الوضع المحلي بدل تعطيل التجربة.</p>
+      </article>
+    </section>
+    <p class="notice reveal">المعالجة المحلية تطبيق بصري للصورة وليست توليدًا بصريًا بالذكاء الاصطناعي. تعرض شارة «مجاني محلي» عندما تكون الاستجابة من وضع <code>local-free</code>.</p>
+    <a class="page-cta reveal" href="simulator.html">ابدأ تصميم مساحتك</a>
+  </main>
+  <script>
+    const revealItems = document.querySelectorAll('.reveal');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          currentObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.08 });
+      revealItems.forEach((item) => {
+        const bounds = item.getBoundingClientRect();
+        if (bounds.top < window.innerHeight && bounds.bottom > 0) item.classList.add('is-visible');
+        else observer.observe(item);
+      });
+      document.documentElement.classList.add('motion-ready');
+    }
+  </script>
+</body>
+</html>
