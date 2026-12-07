@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#191815">
+  <meta name="theme-color" content="#FAF9F6">
   <meta name="description" content="تعرف إلى خطوات تصميم المساحة، والمعالجة المحلية المجانية، والربط السحابي في النواة.">
   <title>آلية العمل | النواة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,13 +11,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: dark;
-      --page: #191815;
-      --panel: rgba(39,37,32,.88);
-      --line: rgba(231,220,199,.13);
-      --text: #f5f0e6;
-      --muted: rgba(248,243,234,.62);
-      --gold: #c7aa78;
+      color-scheme: light;
+      --page: #FAF9F6;
+      --panel: #fff;
+      --line: #e9e6df;
+      --text: #18181B;
+      --muted: #77736a;
+      --gold: #C59B27;
+      --accent-red: #c85c54;
       --ease: cubic-bezier(.22,1,.36,1);
     }
 
@@ -28,7 +29,7 @@
       margin: 0;
       color: var(--text);
       font-family: "Cairo",sans-serif;
-      background: radial-gradient(circle at 50% -10%,rgba(199,170,120,.12),transparent 38%),linear-gradient(180deg,#201e1a,var(--page));
+      background: radial-gradient(circle at 50% -10%,rgba(197,155,39,.08),transparent 38%),var(--page);
     }
     .page-width { width: min(1120px,calc(100% - 40px)); margin-inline: auto; }
     .site-header {
@@ -36,17 +37,17 @@
       top: 0;
       z-index: 5;
       border-bottom: 1px solid var(--line);
-      background: rgba(25,24,21,.88);
+      background: rgba(250,249,246,.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
     .header-inner { display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:74px; }
     .brand { display:flex; align-items:center; gap:11px; color:var(--text); text-decoration:none; white-space:nowrap; }
-    .brand-mark { display:grid; width:44px; height:44px; place-items:center; overflow:hidden; border:1px solid rgba(215,198,168,.24); border-radius:14px; background:linear-gradient(145deg,#39352d,#24221e); }
+    .brand-mark { display:grid; width:44px; height:44px; place-items:center; overflow:hidden; border:1px solid #e8dfc7; border-radius:14px; background:#fff; }
     .brand-mark img { width:38px; height:38px; object-fit:contain; }
-    .brand-mark svg { width:28px; height:28px; color:#e6d3ad; }
+    .brand-mark svg { width:28px; height:28px; color:#9c7410; }
     .brand-name { display:block; font-size:1rem; font-weight:700; line-height:1.45; }
-    .brand-tagline { display:block; color:rgba(255,255,255,.48); font-size:.65rem; }
+    .brand-tagline { display:block; color:#858179; font-size:.65rem; }
     .main-nav { display:flex; align-items:center; gap:clamp(14px,3vw,32px); }
     .main-nav a { position:relative; padding:24px 0 21px; color:var(--muted); font-size:.84rem; text-decoration:none; transition:color 240ms var(--ease),transform 240ms var(--ease); }
     .main-nav a::after { position:absolute; right:0; bottom:14px; left:0; height:2px; border-radius:9px; background:var(--gold); content:""; opacity:0; transform:scaleX(0); transform-origin:right; transition:transform 260ms var(--ease),opacity 260ms var(--ease); }
@@ -57,19 +58,21 @@
     h1 { max-width:760px; margin:9px 0 12px; font-size:clamp(2rem,4vw,3.2rem); line-height:1.35; }
     .intro { max-width:720px; margin:0; color:var(--muted); font-size:1rem; line-height:1.9; }
     .steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:34px; }
-    .card { min-width:0; padding:22px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(145deg,rgba(43,41,36,.94),rgba(32,31,27,.94)); }
-    .step-number { display:grid; width:38px; height:38px; place-items:center; border:1px solid rgba(199,170,120,.25); border-radius:13px; color:#ead9bc; background:rgba(199,170,120,.1); font-weight:700; }
+    .card { min-width:0; padding:22px; border:1px solid var(--line); border-radius:20px; background:var(--panel); box-shadow:0 14px 40px rgba(24,24,27,.045); }
+    .step-number { display:grid; width:38px; height:38px; place-items:center; border:1px solid rgba(197,155,39,.25); border-radius:13px; color:#725707; background:#fbf7ea; font-weight:700; }
     h2 { margin:14px 0 6px; font-size:1.08rem; }
     .card p,.mode-card p { margin:0; color:var(--muted); font-size:.86rem; line-height:1.85; }
     .modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
-    .mode-card { padding:23px; border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.025); }
-    .mode-card.local { border-color:rgba(199,170,120,.34); background:linear-gradient(145deg,rgba(199,170,120,.1),rgba(255,255,255,.025)); }
-    .mode-label { display:inline-flex; align-items:center; gap:8px; margin-bottom:11px; color:#ead9bc; font-size:.76rem; font-weight:700; }
-    .mode-dot { width:8px; height:8px; border-radius:50%; background:#a7d6a5; box-shadow:0 0 12px rgba(167,214,165,.55); }
-    .mode-card.cloud .mode-dot { background:#83bfca; box-shadow:0 0 12px rgba(131,191,202,.55); }
-    .endpoint { display:inline-block; margin-top:13px; padding:7px 10px; border:1px solid rgba(199,170,120,.2); border-radius:9px; color:#e6d3ad; background:rgba(0,0,0,.18); direction:ltr; font: .78rem ui-monospace,Consolas,monospace; }
-    .notice { margin-top:16px; padding:15px 18px; border-right:3px solid var(--gold); border-radius:12px; color:var(--muted); background:rgba(199,170,120,.07); font-size:.82rem; line-height:1.8; }
-    .page-cta { display:inline-flex; margin-top:24px; padding:11px 17px; border:1px solid rgba(199,170,120,.5); border-radius:12px; color:#28251f; background:linear-gradient(135deg,#dbc99f,#b59663); font-size:.86rem; font-weight:700; text-decoration:none; transition:transform 240ms var(--ease); }
+    .mode-card { padding:23px; border:1px solid var(--line); border-radius:20px; background:var(--panel); box-shadow:0 14px 40px rgba(24,24,27,.045); }
+    .mode-card.local { border-color:rgba(197,155,39,.3); background:linear-gradient(145deg,#fbf7ea,#fff 70%); }
+    .mode-card.cloud { border-color:rgba(200,92,84,.2); }
+    .mode-label { display:inline-flex; align-items:center; gap:8px; margin-bottom:11px; color:#37352f; font-size:.76rem; font-weight:700; }
+    .mode-dot { width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 3px rgba(197,155,39,.12); }
+    .mode-card.cloud .mode-dot { background:var(--accent-red); box-shadow:0 0 0 3px rgba(200,92,84,.1); }
+    .endpoint { display:inline-block; margin-top:13px; padding:7px 10px; border:1px solid var(--line); border-radius:9px; color:#5f5d58; background:#f7f6f2; direction:ltr; font: .78rem ui-monospace,Consolas,monospace; }
+    .notice { margin-top:16px; padding:15px 18px; border-right:3px solid var(--gold); border-radius:12px; color:#696762; background:#fbf7ea; font-size:.82rem; line-height:1.8; }
+    .page-cta { display:inline-flex; margin-top:24px; padding:11px 17px; border:1px solid #18181B; border-radius:999px; color:#fff; background:#18181B; font-size:.86rem; font-weight:700; text-decoration:none; transition:transform 240ms var(--ease),background 240ms var(--ease); }
+    .page-cta:hover { background:#333338; transform:translateY(-1px); }
     .page-cta:active { transform:scale(.98); }
     .reveal { transition:filter 300ms var(--ease),transform 300ms var(--ease),opacity 300ms var(--ease); }
     .motion-ready .reveal:not(.is-visible) { filter:blur(8px); transform:translateY(10px); opacity:.45; }
@@ -96,7 +99,7 @@
       <a class="brand" href="simulator.html" aria-label="النواة، العودة إلى المحاكي">
         <span class="brand-mark">
           <img src="assets/nawat-logo.png" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-          <svg hidden viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21 8 9 23a6 6 0 0 0 5 10h6M27 40l12-15a6 6 0 0 0-5-10h-6M19 10l10 28" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="3" fill="#c7aa78"/></svg>
+          <svg hidden viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21 8 9 23a6 6 0 0 0 5 10h6M27 40l12-15a6 6 0 0 0-5-10h-6M19 10l10 28" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="3" fill="#C59B27"/></svg>
         </span>
         <span><span class="brand-name">النواة</span><span class="brand-tagline">مساحات تُشبهك</span></span>
       </a>

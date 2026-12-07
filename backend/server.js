@@ -4,12 +4,15 @@ import express from 'express';
 import { GoogleGenAI } from '@google/genai';
 import multer from 'multer';
 import sharp from 'sharp';
+import geminiImageModels from '../api/gemini-image-models.js';
 import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectDirectory = path.resolve(backendDirectory, '..');
+const { formatImageModelAttempts, generateImageWithFallback } = geminiImageModels;
+dotenv.config({ path: path.join(projectDirectory, '.env') });
 dotenv.config({ path: path.join(backendDirectory, '.env') });
 
 const app = express();
@@ -107,6 +110,18 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(projectDirectory, 'index.html'));
 });
 
+app.get('/landing.html', (req, res) => {
+  res.sendFile(path.join(projectDirectory, 'landing.html'));
+});
+
+app.get('/landing.jsx', (req, res) => {
+  res.type('application/javascript').sendFile(path.join(projectDirectory, 'landing.jsx'));
+});
+
+app.get('/landing.css', (req, res) => {
+  res.type('text/css').sendFile(path.join(projectDirectory, 'landing.css'));
+});
+
 app.get('/simulator.html', (req, res) => {
   res.sendFile(path.join(projectDirectory, 'simulator.html'));
 });
@@ -147,41 +162,73 @@ app.post('/api/edit-room', upload.single('image'), async (req, res, next) => {
     const designOptions = { roomType: req.body.roomType, style: req.body.style, material: req.body.material, lighting, brightness };
     const apiKey = process.env.GEMINI_API_KEY;
     if (!isConfiguredApiKey(apiKey)) {
-      await respondWithLocalDesign(req, res, designOptions);
+      const debugError = 'GEMINI_API_KEY is missing or is a placeholder.';
+      if (isLocalFallbackEnabled()) {
+        console.warn('[api/edit-room] GEMINI_API_KEY is unavailable; using explicitly enabled local fallback.');
+        await respondWithLocalDesign(req, res, designOptions, debugError);
+        return;
+      }
+
+      res.status(503).json({
+        success: false,
+        error: 'خدمة التصميم غير متاحة حاليًا. يرجى المحاولة لاحقًا.',
+        ...(isDevelopment() ? { debugError } : {})
+      });
       return;
     }
 
     const prompt = [
-      `Edit the uploaded photograph of a ${roomType} into a highly realistic interior-design proposal.`,
-      `Apply this design style: ${style}.`,
-      `Use ${material}.`,
-      `The room type is ${roomType}.`,
+      `Act as a senior interior architect and photorealistic architectural visualizer. Redesign the uploaded photograph as a complete, coherent, realistically buildable ${roomType}.`,
+      `Design direction: ${style}. Room type: ${roomType}.`,
+      `Material level: ${material}. Choose believable finishes and furnishings appropriate to this quality level.`,
       `Lighting requirements: ${lighting.spots} recessed spotlights and a target illumination of ${lighting.lux} lux.`,
       `Set the perceived exposure to approximately ${brightness}% of normal brightness while preserving natural details and color.`,
-      'Preserve the exact room dimensions, architecture, wall positions, ceiling height, doors, windows, openings, fixed structural elements, camera viewpoint, perspective, and lens framing. Do not add, remove, resize, or move walls, doors, windows, or structural features.',
-      'Apply finishes and lighting only where physically appropriate. Maintain realistic material texture, natural shadows, believable light falloff, and photographic color. Return one edited photograph with no text, labels, borders, or collage.'
+      'Make a visible design transformation, not a color, brightness, or filter-only edit. Redesign the loose furniture and decor with appropriately scaled, coordinated pieces; refine the wall finishes with realistic wood, stone, or marble accents where suitable; improve ceiling details and fixtures; and add a fitting rug, curtains, lighting, and restrained accessories as appropriate for the room. Keep circulation paths and functional use believable.',
+      'Preserve the exact existing structural layout and recognizable architecture: wall and ceiling geometry, dimensions, doors, windows, openings, built-ins, camera viewpoint, perspective, and lens framing. Never add, remove, resize, or move structural elements. Keep every intervention physically plausible and consistent with the photographed space.',
+      'Use realistic material texture, construction details, natural shadows, believable light falloff, and photographic color. Return exactly one fully redesigned photorealistic image with no text, labels, borders, or collage.'
     ].join('\n\n');
 
     const ai = new GoogleGenAI({ apiKey });
-    const result = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-image',
-      contents: [{
-        role: 'user',
-        parts: [
-          {
-            inlineData: {
-              mimeType: req.file.mimetype,
-              data: req.file.buffer.toString('base64')
-            }
-          },
-          { text: prompt }
-        ]
-      }],
-      config: {
-        responseModalities: ['IMAGE'],
-        abortSignal: AbortSignal.timeout(120_000)
+    let result;
+    try {
+      result = await generateImageWithFallback(ai, {
+        contents: [{
+          role: 'user',
+          parts: [
+            {
+              inlineData: {
+                mimeType: req.file.mimetype,
+                data: req.file.buffer.toString('base64')
+              }
+            },
+            { text: prompt }
+          ]
+        }],
+        config: {
+          responseModalities: ['IMAGE'],
+          abortSignal: AbortSignal.timeout(120_000)
+        }
+      }, '[api/edit-room]');
+    } catch (error) {
+      const details = getErrorDetails(error);
+      console.error('[api/edit-room] Gemini image generation failed:', details);
+
+      if (isLocalFallbackEnabled() && shouldUseLocalFallback(error)) {
+        console.warn('[api/edit-room] Gemini failed; using explicitly enabled local fallback.');
+        await respondWithLocalDesign(req, res, designOptions, formatImageModelAttempts(error));
+        return;
       }
-    });
+
+      const status = details.status === 429 ? 429 : 502;
+      res.status(status).json({
+        success: false,
+        error: details.status === 429
+          ? 'تم تجاوز حد الاستخدام لدى خدمة التصميم. حاول لاحقًا.'
+          : 'تعذر إنشاء التصميم حاليًا. يرجى المحاولة مرة أخرى.',
+        ...(isDevelopment() ? { debugError: formatImageModelAttempts(error) } : {})
+      });
+      return;
+    }
 
     const imagePart = result.candidates
       ?.flatMap((candidate) => candidate.content?.parts || [])
@@ -189,7 +236,13 @@ app.post('/api/edit-room', upload.single('image'), async (req, res, next) => {
     const imageBase64 = imagePart?.inlineData?.data;
     const imageMimeType = imagePart?.inlineData?.mimeType || 'image/png';
     if (!imageBase64 || !imageMimeType.startsWith('image/')) {
-      res.status(502).json({ success: false, error: 'لم تُرجع خدمة الصور صورة معدّلة. حاول مرة أخرى.' });
+      const debugError = 'Gemini response did not contain an image part.';
+      console.error(`[api/edit-room] ${debugError}`);
+      res.status(502).json({
+        success: false,
+        error: 'تعذر إنشاء التصميم حاليًا. يرجى المحاولة مرة أخرى.',
+        ...(isDevelopment() ? { debugError } : {})
+      });
       return;
     }
 
@@ -198,23 +251,6 @@ app.post('/api/edit-room', upload.single('image'), async (req, res, next) => {
       imageUrl: `data:${imageMimeType};base64,${imageBase64}`
     });
   } catch (error) {
-    if (shouldUseLocalFallback(error)) {
-      console.error('[api/edit-room] Gemini request failed; falling back to local sharp processing:', getErrorDetails(error));
-      try {
-        const lighting = parseLighting(req.body.lighting);
-        await respondWithLocalDesign(req, res, {
-          roomType: req.body.roomType,
-          style: req.body.style,
-          material: req.body.material,
-          lighting,
-          brightness: Number(req.body.brightness)
-        });
-      } catch (localError) {
-        console.error('[api/edit-room] Local sharp fallback failed:', getErrorDetails(localError));
-        next(localError);
-      }
-      return;
-    }
     next(error);
   }
 });
@@ -288,6 +324,14 @@ function isConfiguredApiKey(value) {
   return !/(your|replace|change|insert|example|dummy|placeholder|default|not-configured)|<|>|\.\.\./.test(key);
 }
 
+function isDevelopment() {
+  return process.env.NODE_ENV !== 'production';
+}
+
+function isLocalFallbackEnabled() {
+  return isDevelopment() && process.env.ENABLE_LOCAL_FALLBACK === 'true';
+}
+
 function shouldUseLocalFallback(error) {
   const code = String(error && (error.code || (error.error && error.error.code)) || '').toUpperCase();
   return ['RESOURCE_EXHAUSTED', 'UNAUTHENTICATED', 'PERMISSION_DENIED'].includes(code)
@@ -295,10 +339,11 @@ function shouldUseLocalFallback(error) {
 }
 
 function getErrorDetails(error) {
+  const status = error && (error.status || error.statusCode);
   return {
     name: error && error.name ? error.name : 'Error',
     message: error && error.message ? error.message : String(error),
-    status: error && Number.isInteger(error.status) ? error.status : undefined,
+    status: Number.isInteger(status) ? status : undefined,
     code: error && error.code ? error.code : undefined,
     cause: error && error.cause ? {
       name: error.cause.name || 'Error',
@@ -308,9 +353,9 @@ function getErrorDetails(error) {
   };
 }
 
-async function respondWithLocalDesign(req, res, options) {
+async function respondWithLocalDesign(req, res, options, debugError) {
   try {
-    await createLocalDesignResponse(req, res, options);
+    await createLocalDesignResponse(req, res, options, debugError);
   } catch (error) {
     const processingError = new Error('تعذرت معالجة الصورة محليًا. تأكد من سلامة الصورة وحاول بملف أصغر أو أوضح.', { cause: error });
     processingError.status = 422;
@@ -318,7 +363,7 @@ async function respondWithLocalDesign(req, res, options) {
   }
 }
 
-async function createLocalDesignResponse(req, res, options) {
+async function createLocalDesignResponse(req, res, options, debugError) {
   const normalized = await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
     .rotate()
     .toBuffer({ resolveWithObject: true });
@@ -371,7 +416,8 @@ async function createLocalDesignResponse(req, res, options) {
     success: true,
     mode: 'local-free',
     imageUrl: `data:image/jpeg;base64,${image.toString('base64')}`,
-    note: 'تم التوليد بالوضع المجاني المحلي بدون بطاقة دفع'
+    note: 'تم التوليد بالوضع المجاني المحلي بدون بطاقة دفع',
+    ...(isDevelopment() && debugError ? { debugError } : {})
   });
 }
 

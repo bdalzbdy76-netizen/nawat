@@ -1,6 +1,15 @@
 const { createHash } = require('crypto');
+const path = require('path');
+const dotenv = require('dotenv');
 const { GoogleGenAI } = require('@google/genai');
 const stylePresets = require('./style-presets');
+const {
+  formatImageModelAttempts,
+  generateImageWithFallback
+} = require('./gemini-image-models');
+
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../backend/.env') });
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_BASE64_LENGTH = Math.ceil(MAX_IMAGE_BYTES / 3) * 4;
@@ -164,7 +173,12 @@ module.exports = async function handler(req, res) {
   }
 
   if (!isConfiguredGeminiKey(process.env.GEMINI_API_KEY)) {
-    return res.status(503).json({ error: 'خدمة التصميم غير مهيأة بعد. أضف GEMINI_API_KEY في إعدادات Vercel.' });
+    const debugError = 'GEMINI_API_KEY is missing or is a placeholder.';
+    console.error('[api/edit-room] Gemini is not configured:', debugError);
+    return res.status(503).json({
+      error: 'خدمة التصميم غير متاحة حاليًا. يرجى المحاولة لاحقًا.',
+      ...(isDevelopment() ? { debugError } : {})
+    });
   }
 
   const base64 = imageBase64.replace(/^data:image\/(?:jpeg|png|webp);base64,/, '');
@@ -198,20 +212,20 @@ module.exports = async function handler(req, res) {
     ? Math.round(brightnessValue)
     : 100;
   const prompt = [
-    'Photorealistically redesign the uploaded photo of a real space according to this style. The image may show a room, apartment, house exterior, office, or another architectural space:',
-    `Room type: ${roomType}.`,
-    stylePresets[styleKey],
-    `Use ${material}.`,
+    `Act as a senior interior architect and photorealistic architectural visualizer. Redesign the uploaded photograph as a complete, coherent, realistically buildable ${roomType}.`,
+    `Design direction: ${stylePresets[styleKey]}`,
+    `Material level: ${material}. Choose believable finishes and furnishings appropriate to this quality level.`,
     ...(lighting && lighting.length <= 60 ? [`Lighting requirements: ${lighting}.`] : []),
     `Set the perceived exposure to approximately ${brightness}% while preserving natural details and color.`,
-    'First identify the kind of space in the image. Preserve its recognizable architecture, dimensions, camera viewpoint, perspective, doors, windows, openings, and fixed structural elements. Never add, remove, or move walls, doors, or windows. Apply the requested finishes, furniture, landscaping, and lighting only where appropriate for that type of space. Return one realistic edited photograph without text, labels, borders, or a collage.'
+    'Make a visible design transformation, not a color, brightness, or filter-only edit. Redesign loose furniture and decor with appropriately scaled coordinated pieces; refine wall finishes with realistic wood, stone, or marble accents where suitable; improve ceiling details and fixtures; and add a fitting rug, curtains, lighting, and restrained accessories as appropriate for the room. Keep circulation paths and functional use believable.',
+    'Preserve the exact existing structural layout and recognizable architecture: wall and ceiling geometry, dimensions, doors, windows, openings, built-ins, camera viewpoint, perspective, and lens framing. Never add, remove, resize, or move structural elements. Keep every intervention physically plausible and consistent with the photographed space.',
+    'Use realistic material texture, construction details, natural shadows, believable light falloff, and photographic color. Return exactly one fully redesigned photorealistic image with no text, labels, borders, or collage.'
   ].join('\n\n');
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   let result;
   try {
-    result = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-image',
+    result = await generateImageWithFallback(ai, {
       contents: [{
         role: 'user',
         parts: [
@@ -228,19 +242,21 @@ module.exports = async function handler(req, res) {
         responseModalities: ['IMAGE'],
         abortSignal: AbortSignal.timeout(120_000)
       }
-    });
+    }, 'api/edit-room');
   } catch (error) {
     const status = Number(error && (error.status || error.statusCode));
-    console.error('Gemini image generation request failed:', {
+    const details = {
       status: Number.isInteger(status) ? status : undefined,
       message: error && error.message ? error.message : 'Unknown Gemini error'
-    });
+    };
+    console.error('Gemini image generation request failed:', details);
     return res.status(status === 429 ? 429 : 502).json({
       error: status === 429
         ? 'تم تجاوز حد الاستخدام لدى خدمة التصميم. حاول لاحقًا.'
         : status === 401 || status === 403
           ? 'مفتاح Gemini غير صالح أو لا يملك صلاحية استخدام نموذج الصور.'
-          : 'تعذر الاتصال بخدمة التصميم أو إنشاء الصورة. حاول مرة أخرى.'
+          : 'تعذر الاتصال بخدمة التصميم أو إنشاء الصورة. حاول مرة أخرى.',
+      ...(isDevelopment() ? { debugError: formatImageModelAttempts(error) } : {})
     });
   }
 
@@ -251,8 +267,12 @@ module.exports = async function handler(req, res) {
   const imageMimeType = imagePart && imagePart.inlineData.mimeType || 'image/png';
 
   if (!imageData || !imageMimeType.startsWith('image/')) {
-    console.error('Gemini response did not contain an image part.');
-    return res.status(502).json({ error: 'لم تُرجع خدمة التصميم صورة معدّلة. حاول مرة أخرى.' });
+    const debugError = 'Gemini response did not contain an image part.';
+    console.error(debugError);
+    return res.status(502).json({
+      error: 'تعذر إنشاء التصميم حاليًا. يرجى المحاولة مرة أخرى.',
+      ...(isDevelopment() ? { debugError } : {})
+    });
   }
 
   return res.status(200).json({
@@ -273,4 +293,8 @@ function isConfiguredGeminiKey(value) {
   if (typeof value !== 'string' || value.trim() === '') return false;
   const key = value.trim().toLowerCase();
   return !/(your|replace|change|insert|example|dummy|placeholder|default|not-configured)|<|>|\.\.\./.test(key);
+}
+
+function isDevelopment() {
+  return process.env.NODE_ENV !== 'production';
 }

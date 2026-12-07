@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#191815">
-  <meta name="description" content="ارفع صورة مساحتك، اختر إعداداتك ونمط التصميم، ثم عاين نتيجة النواة محليًا أو عبر Gemini.">
-  <title>المحاكي | النواة</title>
+  <meta name="theme-color" content="#FAF9F6">
+  <meta name="description" content="اختر غرفة أو ارفع صورتها، جرّب تشطيبات عملية، واطلب معاينة وتقديرًا أوليًا للتنفيذ.">
+  <title>صمّم غرفتك | النواة</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -15,9 +15,9 @@
             sans: ['Cairo', 'sans-serif']
           },
           colors: {
-            ink: '#191815',
-            leaf: '#b59a6a',
-            sand: '#f5f0e6'
+            ink: '#18181B',
+            leaf: '#C59B27',
+            sand: '#FAF9F6'
           }
         }
       }
@@ -29,15 +29,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: dark;
-      --page-bg: #191815;
-      --panel: rgba(39, 37, 32, 0.96);
-      --panel-strong: rgba(47, 44, 38, 0.98);
-      --line: rgba(231, 220, 199, 0.13);
-      --soft: rgba(248, 243, 234, 0.78);
-      --muted: rgba(248, 243, 234, 0.56);
-      --champagne: #c7aa78;
-      --silver: #b6b9b8;
+      color-scheme: light;
+      --page-bg: #FAF9F6;
+      --panel: #fff;
+      --panel-strong: #fff;
+      --line: #e9e6df;
+      --soft: #5f5d58;
+      --muted: #77736a;
+      --champagne: #C59B27;
+      --silver: #858179;
       --room-light: rgba(255, 248, 213, 0.98);
       --room-floor: #c7d3d4;
       --room-wall: #dfeae9;
@@ -2161,8 +2161,601 @@
       }
     }
   </style>
+  <style>
+    :root {
+      color-scheme: light;
+      --page-bg: #FAF9F6;
+      --panel: #fff;
+      --panel-strong: #fff;
+      --line: #e9e6df;
+      --soft: #5f5d58;
+      --muted: #77736a;
+      --champagne: #C59B27;
+      --motion-easing: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    html { background: var(--page-bg); }
+    body.simulator-page {
+      min-height: 100vh;
+      color: #18181B !important;
+      background: #FAF9F6 !important;
+      font-family: "Cairo", sans-serif;
+    }
+
+    body.simulator-page > div:first-child {
+      width: min(1200px, calc(100% - 40px));
+      max-width: none;
+      margin-inline: auto;
+      padding: 0 0 52px;
+    }
+
+    body.simulator-page header.border-b {
+      position: sticky;
+      margin-inline: calc((100vw - min(1200px, 100vw - 40px)) / -2);
+      padding-inline: max(20px, calc((100vw - 1200px) / 2));
+      border-color: #e9e6df;
+      background: rgba(250,249,246,.92);
+      box-shadow: 0 5px 20px rgba(24,24,27,.035);
+      color: #18181B;
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+
+    body.simulator-page header a.text-white { color: #18181B !important; }
+    body.simulator-page .brand-mark {
+      border-color: #e8dfc7;
+      color: #9c7410;
+      background: #fff;
+    }
+    body.simulator-page .brand-mark svg circle { fill: #C59B27; }
+    body.simulator-page .top-nav .nav-link {
+      color: #6b6963;
+      font-size: .88rem;
+    }
+    body.simulator-page .top-nav .nav-link:hover,
+    body.simulator-page .top-nav .nav-link.active { color: #18181B; }
+    body.simulator-page .top-nav .nav-link::after { background: #C59B27; }
+    body.simulator-page .project-status {
+      border-color: #ece5d5;
+      color: #71612e;
+      background: #fbf7ea;
+    }
+
+    body.simulator-page #project-heading {
+      display: flex !important;
+      min-height: 190px;
+      align-items: center;
+      margin: 32px 0 25px;
+      padding: clamp(25px, 5vw, 46px);
+      border: 1px solid #eee6d4;
+      border-radius: 26px;
+      color: #18181B;
+      background: linear-gradient(110deg, #f8f4e9, #fffdfa 58%, #f5f0e2);
+      box-shadow: 0 15px 40px rgba(38,34,25,.035);
+    }
+    body.simulator-page .project-heading .eyebrow,
+    body.simulator-page .eyebrow { color: #9c7410; }
+    body.simulator-page .project-title {
+      margin: 8px 0 0;
+      color: #18181B;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      line-height: 1.35;
+    }
+    body.simulator-page .project-description {
+      margin-top: 9px;
+      color: #696762;
+      font-size: .98rem;
+      line-height: 1.85;
+    }
+    body.simulator-page .hero-link {
+      min-height: 44px;
+      border-color: #18181B;
+      color: #fff;
+      background: #18181B;
+    }
+    body.simulator-page .hero-link.secondary {
+      border-color: #e5ddc8;
+      color: #65541e;
+      background: rgba(255,255,255,.68);
+    }
+    body.simulator-page .hero-proof {
+      border-color: #eee5d3;
+      color: #514e48;
+      background: rgba(255,255,255,.75);
+    }
+    body.simulator-page .hero-proof small { color: #77736a; }
+
+    body.simulator-page #studio-shell {
+      display: flex !important;
+      height: auto !important;
+      min-height: 0 !important;
+      grid-template-rows: none !important;
+      flex-direction: column;
+      gap: 20px !important;
+      overflow: visible !important;
+      margin-top: 0;
+    }
+    body.simulator-page #studio-controls,
+    body.simulator-page #visual-panel {
+      width: 100%;
+      flex: 0 0 auto;
+    }
+    body.simulator-page #studio-controls {
+      order: 0;
+      height: auto !important;
+      overflow: visible !important;
+      gap: 16px;
+      padding: 0;
+    }
+    body.simulator-page #visual-panel {
+      order: 1;
+      padding: 12px;
+      overflow: visible;
+      border: 1px solid #e9e6df;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(24,24,27,.045);
+    }
+    body.simulator-page .studio-control-card {
+      padding: clamp(20px, 3.5vw, 34px);
+      border: 1px solid #e9e6df;
+      border-radius: 24px;
+      color: #18181B;
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(24,24,27,.045);
+    }
+    body.simulator-page .studio-control-card .text-white { color: #18181B !important; }
+    body.simulator-page .studio-control-card .text-white\/50,
+    body.simulator-page .studio-control-card .text-white\/55 { color: #77736a !important; }
+    body.simulator-page .studio-control-card .border-white\/10 { border-color: #e9e6df !important; }
+    body.simulator-page .panel-heading { margin-bottom: 20px; }
+    body.simulator-page .panel-heading h2 {
+      margin-top: 5px;
+      color: #18181B;
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      font-weight: 800;
+    }
+    body.simulator-page .panel-heading > span {
+      border-color: #ece5d5 !important;
+      color: #71612e !important;
+      background: #fbf7ea;
+    }
+
+    body.simulator-page .room-tabs { gap: 9px; margin-bottom: 17px; }
+    body.simulator-page .room-tab {
+      min-height: 43px;
+      padding: 8px 17px;
+      border-color: #e9e6df;
+      border-radius: 999px;
+      color: #5f5d58;
+      background: #fff;
+      font-size: .9rem;
+    }
+    body.simulator-page .room-tab:hover,
+    body.simulator-page .room-tab.active {
+      border-color: rgba(197,155,39,.52);
+      color: #725707;
+      background: #fbf7ea;
+      box-shadow: 0 0 0 2px rgba(197,155,39,.08);
+    }
+    body.simulator-page .sample-photo-section { margin: 12px 0 22px; }
+    body.simulator-page .sample-photo-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+    body.simulator-page .sample-photo-heading strong { color: #37352f; font-size: .93rem; }
+    body.simulator-page .sample-photo-heading span { color: #858179; font-size: .78rem; }
+    body.simulator-page .sample-room-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+    }
+    body.simulator-page .sample-room-card {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 11px;
+      padding: 8px;
+      border: 1px solid #e9e6df;
+      border-radius: 15px;
+      color: #37352f;
+      background: #fff;
+      text-align: right;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    body.simulator-page .sample-room-card:hover,
+    body.simulator-page .sample-room-card.is-selected {
+      transform: translateY(-1px);
+      border-color: rgba(197,155,39,.65);
+      box-shadow: 0 0 0 3px rgba(197,155,39,.1);
+    }
+    body.simulator-page .sample-room-card img {
+      flex: 0 0 72px;
+      width: 72px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #eee9df;
+    }
+    body.simulator-page .sample-room-card span { min-width: 0; font-size: .83rem; font-weight: 700; }
+    body.simulator-page .sample-room-card small { display: block; margin-top: 3px; color: #858179; font-size: .7rem; font-weight: 500; }
+    body.simulator-page .sample-room-card:disabled { cursor: wait; opacity: .58; }
+
+    body.simulator-page .simulator-options {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 420px;
+      margin: 0 0 17px;
+    }
+    body.simulator-page .room-area-field { max-width: 420px; margin: 0 0 17px; }
+    body.simulator-page .room-area-control {
+      display: flex;
+      height: 48px;
+      align-items: center;
+      gap: 10px;
+      padding-inline: 13px;
+      border: 1px solid #e6e2d9;
+      border-radius: 12px;
+      background: #fcfbf9;
+    }
+    body.simulator-page .room-area-control input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: #18181B;
+      background: transparent;
+      direction: ltr;
+    }
+    body.simulator-page .room-area-control:focus-within { border-color: #c8a951; box-shadow: 0 0 0 3px rgba(197,155,39,.12); }
+    body.simulator-page .room-area-control span { color: #77736a; font-size: .82rem; }
+    body.simulator-page .simulator-options .field-box:nth-child(2),
+    body.simulator-page .preview-tools { display: none !important; }
+    body.simulator-page .field-label { margin-bottom: 7px; color: #514e48; font-size: .87rem; font-weight: 700; }
+    body.simulator-page .field-select,
+    body.simulator-page .field-input {
+      border-color: #e6e2d9;
+      color: #18181B;
+      background: #fcfbf9;
+    }
+    body.simulator-page .field-select:focus,
+    body.simulator-page .field-input:focus { border-color: #c8a951; box-shadow: 0 0 0 3px rgba(197,155,39,.12); }
+    body.simulator-page .select-caret { color: #77736a; }
+    body.simulator-page .photo-guide {
+      margin: 0 0 15px;
+      border-color: #eee6d4;
+      background: #fcfaf4;
+    }
+    body.simulator-page .photo-guide-toggle { color: #65541e; }
+    body.simulator-page .photo-guide-items {
+      border-color: #e9e6df;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(24,24,27,.08);
+    }
+    body.simulator-page .photo-guide-item { border-color: #eeeae2; background: #fff; }
+    body.simulator-page .photo-guide-item strong { color: #37352f; }
+    body.simulator-page .photo-guide-item span:last-child { color: #77736a; }
+    body.simulator-page .photo-guide-number { color: #725707; background: #f7efd9; }
+
+    body.simulator-page .photo-upload-row {
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 0 0 17px;
+    }
+    body.simulator-page .photo-upload-row > div { align-items: center; }
+    body.simulator-page .upload-room-btn {
+      min-height: 44px;
+      padding-inline: 17px;
+      border-color: #18181B;
+      border-radius: 999px;
+      color: #fff;
+      background: #18181B;
+      font-size: .9rem;
+    }
+    body.simulator-page .upload-room-btn:hover { border-color: #333338; background: #333338; }
+    body.simulator-page .upload-hint,
+    body.simulator-page .uploaded-image-name { color: #858179; font-size: .78rem; }
+    body.simulator-page .uploaded-image-name { max-width: min(100%, 280px); }
+    body.simulator-page #resetRoomImageBtn {
+      border: 0;
+      color: #725707;
+      background: transparent;
+    }
+    body.simulator-page .ai-design-controls {
+      gap: 13px;
+      margin-top: 0;
+      padding-top: 18px;
+      border-color: #eeeae2;
+    }
+    body.simulator-page .style-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    body.simulator-page .style-presets .style-option {
+      min-height: 49px;
+      padding: 9px 13px;
+      border-color: #e9e6df;
+      border-radius: 13px;
+      color: #5f5d58;
+      background: #fff;
+      font-size: .86rem;
+    }
+    body.simulator-page .style-presets .style-option:hover,
+    body.simulator-page .style-presets .style-option[aria-pressed="true"] {
+      border-color: rgba(197,155,39,.62);
+      color: #725707;
+      background: #fbf7ea;
+    }
+    body.simulator-page .style-presets .style-option[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(197,155,39,.2); }
+    body.simulator-page .ai-actions { align-items: center; gap: 12px; }
+    body.simulator-page .ai-generate-btn,
+    body.simulator-page .primary-btn {
+      min-height: 52px;
+      padding-inline: 23px;
+      border: 1px solid #18181B;
+      border-radius: 999px;
+      color: #fff;
+      background: #18181B;
+      box-shadow: 0 10px 24px rgba(24,24,27,.1);
+      font-size: .96rem;
+      font-weight: 700;
+    }
+    body.simulator-page .ai-generate-btn:hover,
+    body.simulator-page .primary-btn:hover { background: #333338; }
+    body.simulator-page .ai-generate-btn:disabled { opacity: .62; }
+    body.simulator-page .ai-generate-spinner {
+      border-color: rgba(255,255,255,.35);
+      border-top-color: #fff;
+    }
+    body.simulator-page .ai-status { margin: 0; color: #77736a; font-size: .85rem; }
+    body.simulator-page .ai-status[data-state="loading"] { color: #725707; }
+    body.simulator-page .ai-status[data-state="success"] { color: #4c6a43; }
+    body.simulator-page .ai-status[data-state="error"] { color: #9e3b32; }
+    body.simulator-page .ai-view-btn,
+    body.simulator-page .ai-download-btn {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding-inline: 15px;
+      border: 1px solid #e5ddc8;
+      border-radius: 999px;
+      color: #65541e;
+      background: #fbf7ea;
+      text-decoration: none;
+    }
+    body.simulator-page .ai-view-btn:hover,
+    body.simulator-page .ai-download-btn:hover { background: #f5edda; }
+
+    body.simulator-page .room-visual-wrap,
+    body.simulator-page .studio-stage .room-visual-wrap { min-height: 0; }
+    body.simulator-page .studio-stage .room-photo-frame {
+      height: clamp(320px, 52vw, 620px);
+      min-height: 0;
+      border-color: #e9e6df;
+      border-radius: 19px;
+      background: #eee9df;
+    }
+    body.simulator-page .room-photo-frame::after {
+      background: linear-gradient(180deg, rgba(7,12,16,.02) 46%, rgba(7,12,16,.62) 100%);
+    }
+    body.simulator-page .photo-badge,
+    body.simulator-page .lux-pill {
+      border-color: rgba(255,255,255,.62);
+      color: #18181B;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 3px 14px rgba(24,24,27,.08);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    body.simulator-page .lux-pill { display: none; }
+    body.simulator-page .photo-caption h3 { color: #fff; font-weight: 700; }
+    body.simulator-page .photo-caption p { color: rgba(255,255,255,.86); }
+
+    body.simulator-page .design-estimate-card {
+      margin-top: 16px;
+      border-color: #e9e6df;
+      border-radius: 20px;
+      color: #18181B;
+      background: #fff;
+      box-shadow: 0 14px 40px rgba(24,24,27,.055);
+    }
+    body.simulator-page .estimate-card-brand-row { color: #9c7410; letter-spacing: 0; }
+    body.simulator-page .estimate-card-brand-mark { color: #725707; background: #f7efd9; }
+    body.simulator-page .estimate-card-heading h2 { color: #18181B; }
+    body.simulator-page .estimate-market-tag {
+      border-color: #eee4c9;
+      color: #725707;
+      background: #fbf7ea;
+    }
+    body.simulator-page .estimate-context { color: #696762; }
+    body.simulator-page .estimate-line { border-color: #eeeae2; background: #fcfbf9; }
+    body.simulator-page .estimate-line span:first-child { color: #514e48; }
+    body.simulator-page .estimate-line span:last-child { color: #37352f; }
+    body.simulator-page .estimate-total {
+      border-color: #eee4c9;
+      color: #37352f;
+      background: #fbf7ea;
+    }
+    body.simulator-page .estimate-total strong { color: #725707; }
+    body.simulator-page .estimate-disclaimer { color: #77736a; }
+    body.simulator-page .finishing-notes {
+      margin: 0 0 15px;
+      padding: 13px 15px;
+      border: 1px solid #eeeae2;
+      border-radius: 13px;
+      color: #514e48;
+      background: #fcfbf9;
+      font-size: .83rem;
+      line-height: 1.8;
+    }
+    body.simulator-page .finishing-notes strong { color: #37352f; }
+    body.simulator-page .finishing-notes p { margin: 4px 0 0; }
+    body.simulator-page .quote-request-button,
+    body.simulator-page .quote-whatsapp-button {
+      border-color: #18181B;
+      border-radius: 999px;
+      color: #fff;
+      background: #18181B;
+    }
+    body.simulator-page .quote-request-button:hover,
+    body.simulator-page .quote-whatsapp-button:hover { background: #333338; }
+    body.simulator-page .quote-dialog {
+      border-color: #e9e6df;
+      border-radius: 22px;
+      color: #18181B;
+      background: #fff;
+      box-shadow: 0 24px 80px rgba(24,24,27,.18);
+    }
+    body.simulator-page .quote-dialog::backdrop { background: rgba(24,24,27,.36); backdrop-filter: blur(4px); }
+    body.simulator-page .quote-summary { border-color: #e9e6df; color: #37352f; background: #fcfbf9; }
+    body.simulator-page .quote-copy-button,
+    body.simulator-page .quote-close-button { border-color: #e5ddc8; border-radius: 999px; color: #65541e; background: #fbf7ea; }
+    body.simulator-page .toast { border-color: #e9e6df; color: #37352f; background: #fff; box-shadow: 0 12px 30px rgba(24,24,27,.12); }
+    body.simulator-page .toast[data-state="error"] { border-color: #f1d2cc; color: #8d3026; background: #fff8f6; }
+    body.simulator-page #calculator-panel { display: none !important; }
+
+    body.simulator-page .ai-comparison-slot { min-height: 0; }
+    body.simulator-page .ai-comparison-placeholder {
+      min-height: 220px;
+      border-color: #e9e6df;
+      border-radius: 17px;
+      color: #858179;
+      background: #fcfbf9;
+    }
+    body.simulator-page .ai-comparison {
+      position: relative;
+      inset: auto;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    body.simulator-page .ai-comparison-visual {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid #e9e6df;
+      border-radius: 17px;
+      background: #eee9df;
+    }
+    body.simulator-page .ai-comparison-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      object-fit: cover;
+      background: #eee9df;
+    }
+    body.simulator-page .ai-comparison-after {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 0 0 calc(100% - var(--comparison-position, 50%)));
+    }
+    body.simulator-page .comparison-tag {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      padding: 6px 11px;
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 999px;
+      color: #18181B;
+      background: rgba(255,255,255,.9);
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    body.simulator-page .comparison-before { right: 12px; }
+    body.simulator-page .comparison-after-label { left: 12px; }
+    body.simulator-page .comparison-divider {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      bottom: 0;
+      left: var(--comparison-position, 50%);
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,.2);
+      pointer-events: none;
+    }
+    body.simulator-page .comparison-divider::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 36px;
+      height: 36px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: #18181B;
+      box-shadow: 0 3px 12px rgba(0,0,0,.2);
+      content: "↔";
+      color: #fff;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+    }
+    body.simulator-page .comparison-range-label { color: #77736a; font-size: .76rem; }
+    body.simulator-page .comparison-slider {
+      width: 100%;
+      height: 6px;
+      margin: 2px 0 0;
+      border-radius: 999px;
+      background: linear-gradient(to right, #C59B27 0%, #C59B27 var(--progress,50%), #e9e6df var(--progress,50%), #e9e6df 100%);
+      accent-color: #C59B27;
+    }
+    body.simulator-page .comparison-slider::-webkit-slider-thumb {
+      width: 20px; height: 20px; border: 3px solid #fff; border-radius: 50%;
+      background: #C59B27; box-shadow: 0 1px 5px rgba(24,24,27,.22); cursor: ew-resize;
+      -webkit-appearance: none; appearance: none;
+    }
+    body.simulator-page .comparison-slider::-moz-range-thumb {
+      width: 15px; height: 15px; border: 3px solid #fff; border-radius: 50%;
+      background: #C59B27; box-shadow: 0 1px 5px rgba(24,24,27,.22); cursor: ew-resize;
+    }
+    body.simulator-page .ai-result-actions,
+    body.simulator-page .ai-comparison,
+    body.simulator-page .design-estimate-card { transition-timing-function: var(--motion-easing); }
+
+    @media (max-width: 767px) {
+      body.simulator-page > div:first-child { width: calc(100% - 28px); padding-bottom: 30px; }
+      body.simulator-page header.border-b {
+        margin-inline: -12px;
+        padding-inline: 14px;
+      }
+      body.simulator-page #project-heading { min-height: 0; margin: 20px 0 16px; border-radius: 20px; }
+      body.simulator-page .hero-proof { width: auto; margin: 0; }
+      body.simulator-page #studio-shell { gap: 14px !important; }
+      body.simulator-page .studio-control-card { padding: 19px; border-radius: 20px; }
+      body.simulator-page #visual-panel { padding: 9px; border-radius: 20px; }
+      body.simulator-page .studio-stage .room-photo-frame { height: clamp(270px, 78vw, 430px); border-radius: 15px; }
+      body.simulator-page .studio-controls .photo-upload-row { align-items: flex-start; }
+      body.simulator-page .photo-upload-row > div { max-width: 100%; }
+      body.simulator-page .ai-generate-btn { width: 100%; }
+      body.simulator-page .ai-actions { display: grid; }
+      body.simulator-page .ai-actions .upload-hint { line-height: 1.7; }
+      body.simulator-page .sample-room-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      body.simulator-page .sample-room-card img { flex-basis: 60px; width: 60px; height: 49px; }
+      body.simulator-page .style-presets .style-option { min-height: 48px; }
+      body.simulator-page .design-estimate-card { padding: 17px; }
+      body.simulator-page .estimate-card-heading { flex-direction: column; }
+      body.simulator-page .comparison-divider::after { width: 32px; height: 32px; }
+    }
+    @media (max-width: 430px) {
+      body.simulator-page > div:first-child { width: calc(100% - 24px); }
+      body.simulator-page .project-heading { padding: 22px 18px; }
+      body.simulator-page .project-description { font-size: .9rem; }
+      body.simulator-page .hero-actions .hero-link { flex: 1; }
+      body.simulator-page .sample-room-grid { grid-template-columns: 1fr; }
+      body.simulator-page .sample-room-card img { flex-basis: 74px; width: 74px; height: 52px; }
+      body.simulator-page .room-tab { flex: 1 1 calc(50% - 8px); }
+      body.simulator-page .estimate-line { align-items: flex-start; }
+    }
+  </style>
 </head>
-<body class="simulator-page min-h-screen bg-[#090e13] text-white antialiased" dir="rtl">
+<body class="simulator-page min-h-screen bg-[#FAF9F6] text-[#18181B] antialiased" dir="rtl">
   <div class="mx-auto max-w-[1280px] px-5 pb-8 pt-2 sm:px-8">
     <header class="border-b border-white/10">
       <div class="flex items-center justify-between gap-4 py-3">
@@ -2176,7 +2769,7 @@
           </span>
           <span>
             <span class="block text-base font-semibold">النواة</span>
-            <span class="block text-[10px] text-white/45">مساحات تُشبهك</span>
+            <span class="block text-[10px] text-white/45">تصميم يبدأ من بيتك</span>
           </span>
         </a>
 
@@ -2191,17 +2784,17 @@
 
     <section id="project-heading" class="project-heading">
       <div>
-        <div class="eyebrow">نواة · التصميم الداخلي من الفكرة إلى الواقع</div>
-        <h1 class="project-title">صمّم مساحتك بثقة، من الصورة إلى التنفيذ</h1>
-        <p class="project-description">حاكِ شكل السقف والإضاءة، راجع تقدير المواد بوضوح، ثم عاين العينات والخامات في مستودعنا بحماة قبل تثبيت التفاصيل.</p>
+        <div class="eyebrow">فكرتك، أقرب إلى الواقع</div>
+        <h1 class="project-title">شاهد غرفتك بفكرة جديدة قبل التنفيذ</h1>
+        <p class="project-description">اختر صورة لغرفتك، جرّب تشطيبات مناسبة، ثم استعرض تصورك وتقدير التكلفة واطلب معاينة مجانية.</p>
         <div class="hero-actions">
-          <a class="hero-link" href="#visual-panel">ابدأ المحاكي</a>
-          <a class="hero-link secondary" href="#calculator-panel">احسب التكلفة</a>
+          <a class="hero-link" href="#studio-controls">اختر صورة غرفتك</a>
+          <a class="hero-link secondary" href="#visual-panel">شاهد معاينة الغرفة</a>
         </div>
       </div>
-      <div class="hero-proof" aria-label="مستودع فعلي وخدمات تنفيذ وتركيب في حماة">
+      <div class="hero-proof" aria-label="خدمات التصميم والمعاينة في حماة">
         <span class="hero-proof-mark" aria-hidden="true">⌂</span>
-        <span><strong>حماة</strong><small>مستودع فعلي · عينات · تنفيذ وتركيب</small></span>
+        <span><strong>حماة</strong><small>معاينة وخيارات تنفيذ محلية</small></span>
       </div>
     </section>
 
@@ -2209,12 +2802,12 @@
       <section id="visual-panel" class="studio-stage" aria-label="معاينة صورة المساحة">
         <div class="room-visual-wrap">
           <div id="roomScene" class="room-photo-frame" data-finish="natural">
-            <img id="roomImage" class="room-photo" src="assets/ceilings/living.svg" alt="سقف مجلس بتصميم عصري وإضاءة مخفية وسبوتات">
-            <span id="photoBadge" class="photo-badge">صورة مرجعية</span>
+            <img id="roomImage" class="room-photo" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="غرفة معيشة بأثاث وخامات طبيعية">
+            <span id="photoBadge" class="photo-badge">صورة الغرفة</span>
             <div class="photo-caption">
               <div>
-                <h3 id="roomTitle">مجلس عائلي</h3>
-                <p id="roomDescription">إضاءة طبقية وخامات طبيعية هادئة</p>
+                <h3 id="roomTitle">غرفة المعيشة</h3>
+                <p id="roomDescription">اختر صورة جاهزة أو أضف صورة غرفتك</p>
               </div>
               <span class="lux-pill"><span id="currentLux">550 لوكس</span> · إضاءة</span>
             </div>
@@ -2223,13 +2816,17 @@
         <section id="designEstimateCard" class="design-estimate-card motion-reveal" aria-labelledby="designEstimateTitle" aria-hidden="true" hidden>
           <div class="estimate-card-brand-row">
             <span class="estimate-card-brand-mark" aria-hidden="true">N</span>
-            <span>AL-NAWAA</span>
+            <span>النواة · تقدير أولي</span>
           </div>
           <div class="estimate-card-heading">
-            <h2 id="designEstimateTitle">تفاصيل العناصر والتكلفة التقديرية</h2>
+            <h2 id="designEstimateTitle">تكلفة التشطيب والتنفيذ التقديرية</h2>
             <span class="estimate-market-tag">تقدير أولي للسوق والتنفيذ المحلي</span>
           </div>
           <p id="estimateContext" class="estimate-context"></p>
+          <div class="finishing-notes">
+            <strong>ملاحظات تناسب غرفتك</strong>
+            <p id="estimateFinishingNotes"></p>
+          </div>
           <div class="estimate-lines" aria-live="polite">
             <div class="estimate-line"><span>جبس بورد مع الهدر والتشطيب</span><span id="estimateGypsum">—</span></div>
             <div class="estimate-line"><span>بديل الخشب أو الرخام (اختيار ديكوري)</span><span id="estimateDecor">—</span></div>
@@ -2241,7 +2838,7 @@
             <strong id="estimateTotal">—</strong>
           </div>
           <p class="estimate-disclaimer">النطاق بالدولار للتخطيط الأولي فقط، ويتغير حسب القياسات الفعلية وتوفر المواد والمورد والتنفيذ؛ يعتمد السعر النهائي بعد المعاينة والاتفاق.</p>
-          <button id="openQuoteDialogBtn" class="quote-request-button" type="button">طلب عرض سعر / تنفيذ</button>
+          <button id="openQuoteDialogBtn" class="quote-request-button" type="button">احجز معاينة مجانية عبر واتساب</button>
         </section>
       </section>
 
@@ -2249,17 +2846,25 @@
         <section class="studio-control-card">
           <div class="panel-heading mb-4">
             <div>
-              <div class="eyebrow">01 / مساحة التصميم</div>
-              <h2 class="mt-1 text-xl font-semibold text-white">جهّز تصميمك</h2>
+              <div class="eyebrow">الخطوة الأولى</div>
+              <h2 class="mt-1 text-xl font-semibold text-white">ابدأ بصورة غرفتك</h2>
             </div>
             <span class="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/55">خطوات بسيطة</span>
           </div>
 
-          <div class="mb-2 text-xs text-white/50">اختر مساحة للمعاينة</div>
-          <div class="room-tabs mb-4" role="group" aria-label="اختيار مثال للمعاينة">
-            <button type="button" class="room-tab active" data-room="living">مجلس</button>
+          <div class="mb-2 text-xs text-white/50">ما نوع الغرفة؟</div>
+          <div class="room-tabs mb-4" role="group" aria-label="اختيار نوع الغرفة">
+            <button type="button" class="room-tab active" data-room="living" aria-pressed="true">غرفة معيشة</button>
             <button type="button" class="room-tab" data-room="bedroom">غرفة نوم</button>
             <button type="button" class="room-tab" data-room="kitchen">مطبخ</button>
+            <button type="button" class="room-tab" data-room="entry">مدخل / ممر</button>
+          </div>
+          <div class="sample-photo-section">
+            <div class="sample-photo-heading">
+              <strong>أو ابدأ بإحدى الصور الجاهزة</strong>
+              <span>اختر صورة لتجربتها</span>
+            </div>
+            <div id="sampleRoomGrid" class="sample-room-grid" aria-live="polite"></div>
           </div>
 
           <div class="simulator-options">
@@ -2267,19 +2872,26 @@
               <label for="fixtureType" class="field-label">مستوى الخامات</label>
               <div class="relative">
                 <select id="fixtureType" class="field-select">
-                  <option value="منخفضة" selected>اقتصادية</option>
-                  <option value="متوسطة">متوسطة</option>
-                  <option value="فخمة">فخمة</option>
+                  <option value="منخفضة" selected>عملية واقتصادية</option>
+                  <option value="متوسطة">متوازنة</option>
+                  <option value="فخمة">خامات مميزة</option>
                 </select>
                 <span class="select-caret" aria-hidden="true">⌄</span>
               </div>
             </div>
             <div class="field-box">
-              <label for="fixtureCount" class="field-label">عدد السبوتات</label>
+              <label for="fixtureCount" class="field-label">تفاصيل الإضاءة</label>
               <div class="range-inline">
                 <input id="fixtureCount" type="range" min="10" max="80" value="36" aria-label="عدد سبوتات الإضاءة">
                 <span id="fixtureCountValue" class="range-value">36</span>
               </div>
+            </div>
+          </div>
+          <div class="room-area-field">
+            <label for="roomAreaInput" class="field-label">مساحة الغرفة التقريبية</label>
+            <div class="room-area-control">
+              <input id="roomAreaInput" type="number" min="10" max="1000" step="5" value="30" inputmode="decimal" aria-label="مساحة الغرفة بالمتر المربع">
+              <span>م²</span>
             </div>
           </div>
 
@@ -2316,10 +2928,10 @@
                 <span aria-hidden="true">＋</span>
                 <span>أضف صورة مساحتك</span>
               </button>
-              <span class="upload-hint">صور JPEG أو PNG أو WebP · حتى 12 ميغابايت</span>
+              <span class="upload-hint">اختر صورة واضحة لغرفتك</span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <span id="uploadedImageName" class="uploaded-image-name" aria-live="polite">اعرض صورة مرجعية أو ارفع صورتك</span>
+              <span id="uploadedImageName" class="uploaded-image-name" aria-live="polite">لم تُختر صورة بعد</span>
               <button id="resetRoomImageBtn" type="button" class="nav-link" hidden>استعادة الصورة</button>
             </div>
             <input id="roomImageUpload" type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="اختر صورة المساحة">
@@ -2327,7 +2939,7 @@
 
           <div class="preview-tools">
             <div>
-              <div class="mb-2 text-xs text-white/50">لوحة الخامات</div>
+              <div class="mb-2 text-xs text-white/50">ألوان التشطيب</div>
               <div class="finish-options" role="group" aria-label="اختيار لوحة الخامات">
                 <button type="button" class="finish-option active" data-finish="natural"><span class="finish-swatch natural"></span>طبيعية</button>
                 <button type="button" class="finish-option" data-finish="warm"><span class="finish-swatch warm"></span>دافئة</button>
@@ -2351,43 +2963,46 @@
                   <input id="imageBrightness" type="range" min="65" max="135" value="100" aria-label="سطوع الصورة">
                 </div>
               </div>
-              <p class="local-edit-note">تغيير السطوع ولوحة الألوان معاينة على جهازك. تُرسل الصورة لمزود الذكاء الاصطناعي عند اتصال الخلفية؛ وإلا تظهر معاينة تجريبية داخل المتصفح.</p>
+              <p class="local-edit-note">لإنشاء التصور قد تُعالج الصورة عبر خدمة التصميم. تجنب الصور التي تظهر أشخاصًا أو معلومات خاصة.</p>
             </div>
           </div>
 
           <div class="ai-design-controls">
             <div>
-              <div class="field-label mb-2">اختر نمط التصميم</div>
+              <div class="field-label mb-2">اختر تشطيبًا يناسب التنفيذ</div>
               <div class="style-options style-presets" role="group" aria-label="أنماط التصميم الجاهزة">
-                <button type="button" class="style-option" data-style="warm-hidden" aria-pressed="true">إضاءة مخفية دافئة</button>
-                <button type="button" class="style-option" data-style="modern-spots" aria-pressed="false">سبوتات عصرية وبروفايل خطي</button>
-                <button type="button" class="style-option" data-style="economic-gypsum" aria-pressed="false">سقف جبس بورد اقتصادي</button>
-                <button type="button" class="style-option" data-style="neutral-practical" aria-pressed="false">إضاءة محايدة عملية</button>
+                <button type="button" class="style-option" data-style="warm-hidden" aria-pressed="true">دافئ بخامات طبيعية</button>
+                <button type="button" class="style-option" data-style="modern-spots" aria-pressed="false">مودرن بخطوط بسيطة</button>
+                <button type="button" class="style-option" data-style="economic-gypsum" aria-pressed="false">عملي وسهل التنفيذ</button>
+                <button type="button" class="style-option" data-style="neutral-practical" aria-pressed="false">هادئ ومحايد</button>
               </div>
             </div>
             <div class="ai-actions">
               <button id="generateAiDesignBtn" type="button" class="ai-generate-btn">
                 <span class="ai-generate-spinner" aria-hidden="true"></span>
-                <span id="aiGenerateLabel">✨ صمّمها بالذكاء الاصطناعي</span>
+                <span id="aiGenerateLabel">✨ صمّم غرفتي</span>
               </button>
-              <span class="upload-hint">عند اتصال الخلفية تُرسل الصورة لمزود الذكاء الاصطناعي وقد تُحتفظ بها وفق سياساته؛ أما المعاينة التجريبية المحلية فتُعالج داخل المتصفح فقط.</span>
+              <span class="upload-hint">ستحصل على تصور بصري يساعدك في اختيار التشطيب المناسب.</span>
             </div>
-            <p id="aiDesignStatus" class="ai-status" role="status" aria-live="polite">النتيجة تصور مقترح، وليست مخططًا تنفيذيًا أو ضمانًا لتطابق كل التفاصيل.</p>
+            <p id="aiDesignStatus" class="ai-status" role="status" aria-live="polite">اختر صورة غرفتك ونمط التشطيب، ثم ابدأ التصميم.</p>
             <div id="aiResultActions" class="ai-result-actions" aria-hidden="true">
               <button id="toggleAiResultBtn" type="button" class="ai-view-btn">عرض الصورة الأصلية</button>
               <a id="downloadAiResultBtn" class="ai-download-btn inline-flex items-center" download="nawa-ai-room-design.png">تنزيل التصميم</a>
             </div>
             <div class="ai-comparison-slot">
-              <p class="ai-comparison-placeholder" aria-hidden="true">ستظهر المقارنة هنا بعد إنشاء التصميم</p>
-              <div id="aiComparison" class="ai-comparison" aria-hidden="true" aria-label="مقارنة الصورة قبل وبعد التصميم">
-                <div class="ai-comparison-panel">
-                  <div class="ai-comparison-label"><span>قبل</span><span>الصورة الأصلية</span></div>
-                  <img id="aiComparisonOriginal" class="ai-comparison-image" alt="الصورة الأصلية قبل التصميم">
+              <p class="ai-comparison-placeholder" aria-hidden="true">ستظهر معاينة قبل وبعد هنا بعد التصميم</p>
+              <div id="aiComparison" class="ai-comparison" aria-hidden="true" aria-label="قارن الغرفة قبل التصميم وبعده">
+                <div class="ai-comparison-visual">
+                  <img id="aiComparisonOriginal" class="ai-comparison-image" alt="الغرفة قبل التصميم">
+                  <div class="ai-comparison-after">
+                    <img id="aiComparisonGenerated" class="ai-comparison-image" alt="التصور المقترح للغرفة">
+                  </div>
+                  <span class="comparison-tag comparison-before">قبل</span>
+                  <span class="comparison-tag comparison-after-label">بعد</span>
+                  <span class="comparison-divider" aria-hidden="true"></span>
                 </div>
-                <div class="ai-comparison-panel">
-                  <div class="ai-comparison-label"><span>بعد</span><span>التصميم المقترح</span></div>
-                  <img id="aiComparisonGenerated" class="ai-comparison-image" alt="الصورة بعد المعالجة المقترحة">
-                </div>
+                <label class="comparison-range-label" for="comparisonSlider">حرّك للمقارنة</label>
+                <input id="comparisonSlider" class="comparison-slider" type="range" min="0" max="100" value="50" aria-label="حرّك لمقارنة الغرفة قبل وبعد التصميم" dir="ltr">
               </div>
             </div>
           </div>
@@ -2547,8 +3162,8 @@
           <span class="estimate-card-brand-mark" aria-hidden="true">N</span>
           <span>AL-NAWAA</span>
         </div>
-        <h2 id="quoteDialogTitle">ملخص طلب عرض السعر والتنفيذ</h2>
-        <p class="quote-dialog-intro">راجع اختياراتك، ثم انسخ الملخص أو أرسله إلى فريق النواة عبر واتساب.</p>
+          <h2 id="quoteDialogTitle">حجز معاينة مجانية</h2>
+          <p class="quote-dialog-intro">راجع نوع الغرفة والتشطيب والتقدير، ثم أرسل طلب المعاينة عبر واتساب.</p>
         <pre id="quoteSummary" class="quote-summary" tabindex="0"></pre>
         <div class="quote-dialog-actions">
           <button id="copyQuoteSummaryBtn" class="quote-copy-button" type="button">نسخ الملخص</button>
@@ -2607,6 +3222,9 @@
     const aiComparisonSlot = document.querySelector('.ai-comparison-slot');
     const aiComparisonOriginal = document.getElementById('aiComparisonOriginal');
     const aiComparisonGenerated = document.getElementById('aiComparisonGenerated');
+    const comparisonSlider = document.getElementById('comparisonSlider');
+    const sampleRoomGrid = document.getElementById('sampleRoomGrid');
+    const roomAreaInput = document.getElementById('roomAreaInput');
     const imageBrightnessInput = document.getElementById('imageBrightness');
     const imageBrightnessValue = document.getElementById('imageBrightnessValue');
     const roomButtons = document.querySelectorAll('.room-tab');
@@ -2644,23 +3262,47 @@
     brandMarkImage.src = new URL(localLogoCandidates[localLogoIndex], document.baseURI).href;
     const rooms = {
       living: {
-        title: 'مجلس عائلي',
-        description: 'إضاءة طبقية وخامات طبيعية هادئة',
-        alt: 'سقف مجلس بتصميم عصري وإضاءة مخفية وسبوتات',
-        image: 'assets/ceilings/living.svg'
+        title: 'غرفة المعيشة',
+        description: 'مساحة دافئة بخامات طبيعية',
+        alt: 'غرفة معيشة بأثاث وخامات طبيعية',
+        image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?fit=crop&w=1400&q=85&fm=jpg'
       },
       bedroom: {
-        title: 'غرفة النوم الرئيسية',
-        description: 'أجواء مريحة وإضاءة جانبية ناعمة',
-        alt: 'سقف غرفة نوم بتصميم هادئ وإضاءة محيطية',
-        image: 'assets/ceilings/bedroom.svg'
+        title: 'غرفة النوم',
+        description: 'ألوان هادئة وتشطيب مريح',
+        alt: 'غرفة نوم بألوان هادئة وأثاث مريح',
+        image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?fit=crop&w=1400&q=85&fm=jpg'
       },
       kitchen: {
         title: 'المطبخ',
-        description: 'إضاءة عملية وتشطيبات عصرية',
-        alt: 'سقف مطبخ عملي بإضاءة موزعة وسبوتات',
-        image: 'assets/ceilings/kitchen.svg'
+        description: 'تشطيبات عملية وسهلة العناية',
+        alt: 'مطبخ عملي بخامات عصرية',
+        image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?fit=crop&w=1400&q=85&fm=jpg'
+      },
+      entry: {
+        title: 'المدخل / الممر',
+        description: 'ترتيب عملي يرحب بك',
+        alt: 'مدخل منزل بتشطيبات دافئة',
+        image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?fit=crop&w=1400&q=85&fm=jpg'
       }
+    };
+    const sampleRoomOptions = {
+      living: [
+        { id: 'living-natural', name: 'مجلس بألوان طبيعية', image: rooms.living.image },
+        { id: 'living-modern', name: 'غرفة معيشة عصرية', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?fit=crop&w=900&q=78&fm=jpg' }
+      ],
+      bedroom: [
+        { id: 'bedroom-calm', name: 'غرفة نوم هادئة', image: rooms.bedroom.image },
+        { id: 'bedroom-warm', name: 'غرفة نوم دافئة', image: 'https://images.unsplash.com/photo-1615874694520-474822394e73?fit=crop&w=900&q=78&fm=jpg' }
+      ],
+      kitchen: [
+        { id: 'kitchen-bright', name: 'مطبخ بإضاءة طبيعية', image: rooms.kitchen.image },
+        { id: 'kitchen-modern', name: 'مطبخ بخطوط بسيطة', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?fit=crop&w=900&q=78&fm=jpg' }
+      ],
+      entry: [
+        { id: 'entry-warm', name: 'مدخل بتفاصيل دافئة', image: rooms.entry.image },
+        { id: 'entry-simple', name: 'ممر بتشطيب هادئ', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?fit=crop&w=900&q=78&fm=jpg' }
+      ]
     };
     const finishLabels = {
       natural: 'طبيعية',
@@ -2669,21 +3311,22 @@
     };
     const stylePresets = {
       'warm-hidden': {
-        label: 'إضاءة مخفية دافئة'
+        label: 'دافئ بخامات طبيعية'
       },
       'modern-spots': {
-        label: 'سبوتات عصرية وبروفايل خطي'
+        label: 'مودرن بخطوط بسيطة'
       },
       'economic-gypsum': {
-        label: 'سقف جبس بورد اقتصادي'
+        label: 'عملي وسهل التنفيذ'
       },
       'neutral-practical': {
-        label: 'إضاءة محايدة عملية'
+        label: 'هادئ ومحايد'
       }
     };
     const uploadedRoomImages = {};
     const aiGeneratedImages = {};
     const generatedDesignModes = {};
+    const selectedSampleByRoom = {};
     const whatsappPhone = '963981994712';
     let activeRoom = 'living';
     let showingGeneratedImage = false;
@@ -2796,32 +3439,95 @@
       updateRangeProgress(imageBrightnessInput);
     }
 
+    function renderRoomSamples(roomKey) {
+      sampleRoomGrid.replaceChildren();
+      (sampleRoomOptions[roomKey] || []).forEach((sample) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `sample-room-card${selectedSampleByRoom[roomKey] === sample.id ? ' is-selected' : ''}`;
+        button.setAttribute('aria-pressed', String(selectedSampleByRoom[roomKey] === sample.id));
+        button.setAttribute('aria-label', `اختيار صورة ${sample.name}`);
+        const image = document.createElement('img');
+        image.src = sample.image;
+        image.alt = '';
+        image.loading = 'lazy';
+        const label = document.createElement('span');
+        label.textContent = sample.name;
+        const hint = document.createElement('small');
+        hint.textContent = 'استخدم هذه الصورة';
+        label.appendChild(hint);
+        button.append(image, label);
+        button.addEventListener('click', () => chooseRoomSample(sample, button));
+        sampleRoomGrid.appendChild(button);
+      });
+    }
+
+    async function chooseRoomSample(sample, button) {
+      button.disabled = true;
+      try {
+        const response = await fetch(sample.image);
+        if (!response.ok) throw new Error('Sample photo unavailable');
+        const imageBlob = await response.blob();
+        const fileType = imageBlob.type || 'image/jpeg';
+        const file = new File([imageBlob], `${sample.id}.jpg`, { type: fileType });
+        await saveRoomImage(file, sample.name, sample.id);
+      } catch (error) {
+        showToast('تعذر فتح الصورة الجاهزة. تحقق من اتصالك أو ارفع صورة من جهازك.', true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function saveRoomImage(file, displayName, sampleId = '') {
+      aiGenerationVersion++;
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        showToast('اختر صورة بصيغة JPG أو PNG أو WebP.', true);
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('حجم الصورة كبير. اختر صورة أصغر من 10 ميغابايت.', true);
+        return;
+      }
+
+      uploadRoomImageBtn.disabled = true;
+      try {
+        await loadImageFile(file);
+        const imageUrl = URL.createObjectURL(file);
+        const previousUpload = uploadedRoomImages[activeRoom];
+        if (previousUpload) URL.revokeObjectURL(previousUpload.url);
+        uploadedRoomImages[activeRoom] = { name: displayName, url: imageUrl, file };
+        if (sampleId) selectedSampleByRoom[activeRoom] = sampleId;
+        else delete selectedSampleByRoom[activeRoom];
+        delete aiGeneratedImages[activeRoom];
+        delete generatedDesignModes[activeRoom];
+        displayRoom(activeRoom);
+        showToast('تم اختيار الصورة. يمكنك الآن تجربة التصميم.');
+      } catch (error) {
+        showToast('تعذر فتح الصورة. اختر صورة أخرى وحاول مجددًا.', true);
+      } finally {
+        uploadRoomImageBtn.disabled = false;
+      }
+    }
+
     function displayRoom(roomKey) {
       const room = rooms[roomKey];
       const uploaded = uploadedRoomImages[roomKey];
-      const generatedMode = generatedDesignModes[roomKey];
       activeRoom = roomKey;
       showingGeneratedImage = false;
-      roomTitle.textContent = uploaded ? 'مساحتك الخاصة' : room.title;
+      roomTitle.textContent = room.title;
       roomDescription.textContent = uploaded
-        ? aiGeneratedImages[roomKey]
-          ? generatedMode === 'demo'
-            ? 'صورتك الأصلية · معاينة بصرية تجريبية متاحة للمقارنة'
-            : generatedMode === 'local-free'
-              ? 'صورتك الأصلية · المعالجة المحلية المجانية متاحة للمقارنة'
-              : 'صورتك الأصلية · التصميم المُولّد متاح للمقارنة'
-          : 'صورتك الخاصة · جاهزة للتصميم'
+        ? aiGeneratedImages[roomKey] ? 'تصور جاهز للمقارنة مع الصورة الأصلية' : 'الصورة جاهزة لتجربة التشطيبات'
         : room.description;
       roomImage.alt = uploaded ? 'صورتك الأصلية للمساحة' : room.alt;
       setRoomImageSource(uploaded ? uploaded.url : room.image);
-      uploadedImageName.textContent = uploaded ? uploaded.name : 'اعرض صورة مرجعية أو ارفع صورتك';
+      uploadedImageName.textContent = uploaded ? uploaded.name : 'لم تُختر صورة بعد';
       resetRoomImageBtn.hidden = !uploaded;
+      renderRoomSamples(roomKey);
       setMotionVisibility(aiResultActions, Boolean(aiGeneratedImages[roomKey]));
-      toggleAiResultBtn.textContent = generatedMode === 'local-free'
-        ? 'عرض المعالجة المحلية'
-        : 'عرض التصميم المُولّد';
+      toggleAiResultBtn.textContent = 'عرض التصميم المقترح';
       setAiDownloadResult(aiGeneratedImages[roomKey] || '');
-      photoBadge.textContent = uploaded ? 'صورتك الأصلية' : 'صورة مرجعية';
+      photoBadge.textContent = uploaded ? 'صورتك' : 'صورة الغرفة';
       photoBadge.dataset.mode = uploaded ? 'original' : 'reference';
       roomScene.classList.remove('image-unavailable');
       updateAiComparison(roomKey);
@@ -2840,17 +3546,18 @@
     }
 
     function getApiConnectionErrorMessage() {
-      if (API_BASE_URL === 'http://localhost:3000') {
-        return 'تعذر الاتصال بخادم التصميم المحلي على المنفذ 3000. قد يكون الخادم متوقفًا؛ شغّله ثم تحقق من إعدادات CORS.';
-      }
-      return `تعذر الاتصال بخادم التصميم (${API_BASE_URL}). تحقق من تشغيل الخادم واتصال الشبكة وإعداد CORS.`;
+      return 'تعذر إنشاء التصميم الآن. تحقق من اتصالك بالإنترنت ثم حاول مجددًا.';
     }
 
     function getApiTimeoutErrorMessage() {
-      if (API_BASE_URL === 'http://localhost:3000') {
-        return 'انتهت مهلة استجابة خادم التصميم على المنفذ 3000. قد يكون الخادم متوقفًا أو لا يستجيب.';
-      }
-      return `انتهت مهلة استجابة خادم التصميم (${API_BASE_URL}). تحقق من تشغيله وحاول مرة أخرى.`;
+      return 'استغرق إعداد التصميم وقتًا أطول من المعتاد. حاول مرة أخرى بعد قليل.';
+    }
+
+    function getCustomerGenerationError(status) {
+      if (status === 429) return 'هناك طلبات كثيرة في الوقت الحالي. انتظر قليلًا ثم حاول مجددًا.';
+      if (status === 413) return 'حجم الصورة كبير. اختر صورة أصغر وحاول مجددًا.';
+      if (status === 400 || status === 415) return 'تحقق من الصورة واختيارات التصميم، ثم حاول مجددًا.';
+      return 'تعذر إعداد التصميم الآن. حاول مجددًا بعد قليل.';
     }
 
     async function createDemoDesign(file, styleKey) {
@@ -2939,7 +3646,7 @@
       return canvas.toDataURL('image/jpeg', 0.9);
     }
 
-    async function showLocalDemoDesign(roomKey, uploaded, styleKey, generationVersion, reason) {
+    async function showLocalDemoDesign(roomKey, uploaded, styleKey, generationVersion) {
       const demoImage = await createDemoDesign(uploaded.file, styleKey);
       const currentUpload = uploadedRoomImages[roomKey];
       if (generationVersion !== aiGenerationVersion || !currentUpload || currentUpload.file !== uploaded.file) {
@@ -2952,9 +3659,9 @@
       if (activeRoom === roomKey) {
         showingGeneratedImage = true;
         setRoomImageSource(demoImage);
-        roomImage.alt = 'معاينة بصرية تجريبية للصورة وليست تصميمًا مولّدًا بالذكاء الاصطناعي';
-        roomDescription.textContent = 'معاينة بصرية تجريبية · فلاتر وإضاءة داخل المتصفح وليست توليدًا بالذكاء الاصطناعي';
-        photoBadge.textContent = 'معاينة تجريبية';
+        roomImage.alt = 'معاينة أولية للإضاءة والألوان في الغرفة';
+        roomDescription.textContent = 'معاينة أولية للألوان والإضاءة';
+        photoBadge.textContent = 'معاينة أولية';
         photoBadge.dataset.mode = 'demo';
         setMotionVisibility(aiResultActions, true);
         toggleAiResultBtn.textContent = 'عرض الصورة الأصلية';
@@ -2962,8 +3669,8 @@
         updateAiComparison(roomKey);
         updateDesignEstimate(roomKey);
       }
-      setAiDesignStatus(`تعذّر إكمال التصميم عبر الخادم (${reason})؛ عُرضت معاينة بصرية تجريبية فقط، وليست نتيجة ذكاء اصطناعي.`, 'success');
-      showToast('هذه معاينة تجريبية بالفلاتر والإضاءة فقط، وليست تصميمًا مولّدًا بالذكاء الاصطناعي.');
+      setAiDesignStatus('تعذّر إعداد التصميم الكامل الآن. يمكنك مراجعة المعاينة الأولية والمحاولة مجددًا لاحقًا.', 'success');
+      showToast('ظهرت معاينة أولية للألوان والإضاءة. يمكنك المحاولة مجددًا للحصول على تصور كامل.');
     }
 
     function updateAiComparison(roomKey) {
@@ -2975,6 +3682,9 @@
       if (hasComparison) {
         aiComparisonOriginal.src = uploaded.url;
         aiComparisonGenerated.src = generated;
+        comparisonSlider.value = '50';
+        aiComparison.style.setProperty('--comparison-position', '50%');
+        updateRangeProgress(comparisonSlider);
       }
     }
 
@@ -2987,7 +3697,7 @@
       const isLoading = state === 'loading';
       generateAiDesignBtn.dataset.loading = String(isLoading);
       generateAiDesignBtn.setAttribute('aria-busy', String(isLoading));
-      aiGenerateLabel.textContent = isLoading ? 'جارٍ إعداد التصميم…' : '✨ صمّمها بالذكاء الاصطناعي';
+      aiGenerateLabel.textContent = isLoading ? 'جارٍ إعداد التصميم…' : '✨ صمّم غرفتي';
     }
 
     function setAiDownloadResult(resultImage) {
@@ -3071,7 +3781,7 @@
       const roomKey = activeRoom;
       const uploaded = uploadedRoomImages[roomKey];
       if (!uploaded) {
-        setAiDesignStatus('ارفع صورة للمساحة التي تريد تصميمها أولًا.', 'error');
+        setAiDesignStatus('ارفع صورة لغرفتك أو اختر إحدى الصور الجاهزة أولًا.', 'error');
         return;
       }
       if (!stylePresets[selectedStyle]) {
@@ -3079,11 +3789,11 @@
         return;
       }
       if (!deviceId || deviceId.length < 16 || deviceId.length > 128) {
-        setAiDesignStatus('تعذر تجهيز معرّف ثابت لهذا الجهاز. فعّل التخزين المحلي في المتصفح ثم أعد المحاولة.', 'error');
+        setAiDesignStatus('تعذر بدء التصميم على هذا الجهاز. حدّث الصفحة وحاول مجددًا.', 'error');
         return;
       }
       if (window.location.protocol === 'file:') {
-        setAiDesignStatus('ميزة التصميم بالذكاء الاصطناعي لا تعمل عند فتح الملف مباشرة. شغّل الموقع عبر خادم الويب ثم حاول مجددًا.', 'error');
+        setAiDesignStatus('افتح المحاكي من رابط الموقع، ثم حاول بدء التصميم مجددًا.', 'error');
         return;
       }
 
@@ -3091,11 +3801,11 @@
       generateAiDesignBtn.disabled = true;
       uploadRoomImageBtn.disabled = true;
       resetRoomImageBtn.disabled = true;
-      setAiDesignStatus('نجهّز الصورة ثم نرسلها لخدمة التصميم الآمنة…', 'loading');
+      setAiDesignStatus('نجهّز صورة غرفتك…', 'loading');
       try {
         const imageBlob = await prepareImageForAi(uploaded.file);
         const image = USE_STANDALONE_BACKEND ? '' : await readBlobAsBase64(imageBlob);
-        setAiDesignStatus('يجري إنشاء تصور التصميم؛ قد يستغرق ذلك بعض الوقت…', 'loading');
+        setAiDesignStatus('نعدّ تصورًا مناسبًا لغرفتك…', 'loading');
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 120000);
         let response;
@@ -3104,6 +3814,7 @@
           try {
             let requestBody;
             const requestHeaders = {};
+            const requestRoomType = roomKey === 'entry' && USE_STANDALONE_BACKEND ? 'living' : roomKey;
             if (USE_STANDALONE_BACKEND) {
               requestBody = new FormData();
               const extension = imageBlob.type === 'image/png'
@@ -3112,7 +3823,7 @@
                   ? 'webp'
                   : 'jpg';
               requestBody.append('image', imageBlob, `room-image.${extension}`);
-              requestBody.append('roomType', roomKey);
+              requestBody.append('roomType', requestRoomType);
               requestBody.append('style', selectedStyle);
               requestBody.append('styleKey', selectedStyle);
               requestBody.append('material', fixtureType.value);
@@ -3124,7 +3835,7 @@
               requestBody = JSON.stringify({
                 image,
                 mimeType: imageBlob.type,
-                roomType: roomKey,
+                roomType: requestRoomType,
                 style: selectedStyle,
                 styleKey: selectedStyle,
                 deviceId,
@@ -3142,19 +3853,19 @@
           } catch (error) {
             if (controller.signal.aborted) {
               if (isLocalLiveServer()) {
-                await showLocalDemoDesign(roomKey, uploaded, selectedStyle, generationVersion, 'انتهت مهلة استجابة الخادم على المنفذ 3000');
+                await showLocalDemoDesign(roomKey, uploaded, selectedStyle, generationVersion);
                 return;
               }
               throw new Error(getApiTimeoutErrorMessage());
             }
             if (isLocalLiveServer()) {
-              await showLocalDemoDesign(roomKey, uploaded, selectedStyle, generationVersion, 'تعذر الوصول إلى الخادم على المنفذ 3000؛ تأكد من تشغيله أو تحقق من CORS');
+              await showLocalDemoDesign(roomKey, uploaded, selectedStyle, generationVersion);
               return;
             }
             throw new Error(getApiConnectionErrorMessage());
           }
           if (isLocalLiveServer() && (response.status === 404 || response.status === 405)) {
-            await showLocalDemoDesign(roomKey, uploaded, selectedStyle, generationVersion, `HTTP ${response.status}`);
+            await showLocalDemoDesign(roomKey, uploaded, selectedStyle, generationVersion);
             return;
           }
           try {
@@ -3164,30 +3875,22 @@
               throw new Error(getApiTimeoutErrorMessage());
             }
             if (!response.ok) {
-              throw new Error(`استجاب الخادم (${API_BASE_URL}) لكن فشل طلب التصميم بحالة HTTP ${response.status}.`);
+              throw new Error(getCustomerGenerationError(response.status));
             }
-            throw new Error(`استجاب الخادم (${API_BASE_URL}) لكن تعذرت قراءة رده. حاول مرة أخرى.`);
+            throw new Error('تعذر إكمال التصميم الآن. حاول مجددًا بعد قليل.');
           }
         } finally {
           clearTimeout(timeoutId);
         }
         if (!response.ok) {
-          const errorMessage = result && typeof result.error === 'string'
-            ? result.error
-            : response.status === 405
-              ? 'الخادم لا يقبل طلب POST إلى مسار التصميم. تحقق من API_BASE_URL وتشغيل الخلفية.'
-              : `استجاب الخادم (${API_BASE_URL}) بحالة HTTP ${response.status} وتعذر تعديل الصورة.`;
-          throw new Error(errorMessage);
+          throw new Error(getCustomerGenerationError(response.status));
         }
         const resultImage = result && (USE_STANDALONE_BACKEND ? result.imageUrl : result.image);
         if (!result
           || (USE_STANDALONE_BACKEND && result.success !== true)
           || typeof resultImage !== 'string'
           || (!/^data:image\/(?:png|jpeg|webp);base64,/i.test(resultImage) && !/^https:\/\//i.test(resultImage))) {
-          if (USE_STANDALONE_BACKEND && result && typeof result.error === 'string') {
-            throw new Error(result.error);
-          }
-          throw new Error('وصل رد غير صالح من خدمة التصميم.');
+          throw new Error('تعذر إكمال التصميم الآن. حاول مجددًا بعد قليل.');
         }
 
         const currentUpload = uploadedRoomImages[roomKey];
@@ -3202,13 +3905,9 @@
         if (activeRoom === roomKey) {
           showingGeneratedImage = true;
           setRoomImageSource(aiGeneratedImages[roomKey]);
-          roomImage.alt = isLocalFree
-            ? 'معالجة محلية مجانية للصورة'
-            : 'التصميم المُولّد بالذكاء الاصطناعي لمساحتك';
-          roomDescription.textContent = isLocalFree
-            ? 'معالجة بصرية محلية مجانية عبر sharp · اضغط للمقارنة'
-            : 'تصميم مولّد بالذكاء الاصطناعي · اضغط للمقارنة';
-          photoBadge.textContent = isLocalFree ? 'محلي مجاني (local-free)' : 'تصميم بالذكاء الاصطناعي';
+          roomImage.alt = 'التصور المقترح لغرفتك';
+          roomDescription.textContent = 'تصور جاهز للمقارنة مع الصورة الأصلية';
+          photoBadge.textContent = 'تصور مقترح';
           photoBadge.dataset.mode = isLocalFree ? 'local-free' : 'ai';
           setMotionVisibility(aiResultActions, true);
           toggleAiResultBtn.textContent = 'عرض الصورة الأصلية';
@@ -3216,13 +3915,11 @@
           updateAiComparison(roomKey);
           updateDesignEstimate(roomKey);
         }
-        setAiDesignStatus(isLocalFree
-          ? 'اكتملت المعالجة المحلية المجانية. يمكنك مقارنة النتيجة بالأصل أو تنزيلها.'
-          : 'اكتمل التصميم. يمكنك مقارنة النتيجة بالأصل أو تنزيلها.', 'success');
+        setAiDesignStatus('اكتمل التصور. حرّك أداة المقارنة لمشاهدة الفرق، ثم راجع التكلفة التقديرية.', 'success');
       } catch (error) {
-        const message = error instanceof Error && error.message
+        const message = error instanceof Error && error.message && !/localhost|127\.0\.0\.1|api|http|sharp|redis|gemini|openai|quota/i.test(error.message)
           ? error.message
-          : 'تعذر إنشاء التصميم. تحقق من الصورة والاتصال ثم حاول مرة أخرى.';
+          : 'تعذر إعداد التصميم الآن. تحقق من الصورة وحاول مجددًا بعد قليل.';
         setAiDesignStatus(message, 'error');
         showToast(message, true);
       } finally {
@@ -3331,26 +4028,32 @@
     }
 
     function updateDesignEstimate(roomKey) {
-      const hasDesignResult = Boolean(
-        aiGeneratedImages[roomKey] && generatedDesignModes[roomKey] !== 'demo'
-      );
+      const hasDesignResult = Boolean(aiGeneratedImages[roomKey]);
       designEstimateCard.hidden = !hasDesignResult;
       setMotionVisibility(designEstimateCard, hasDesignResult);
       if (!hasDesignResult) return;
 
       const estimate = calculateDetailedDesignEstimate();
-      const roomName = uploadedRoomImages[roomKey] ? 'مساحة خاصة' : rooms[roomKey].title;
+      const roomName = rooms[roomKey].title;
       const context = document.getElementById('estimateContext');
       const total = document.getElementById('estimateTotal');
+      const finishingNotes = document.getElementById('estimateFinishingNotes');
+      const notesByRoom = {
+        living: 'اختر خامات تتحمل الاستخدام اليومي، ووازن بين الإضاءة العامة والجانبية.',
+        bedroom: 'الألوان الهادئة والإضاءة الدافئة تساعد على أجواء مريحة.',
+        kitchen: 'فضّل الأسطح سهلة التنظيف والخامات المناسبة للرطوبة والحرارة.',
+        entry: 'اختر تشطيبًا عمليًا يتحمل الحركة المتكررة ويسهل تنظيفه.'
+      };
+      finishingNotes.textContent = `${notesByRoom[roomKey]} النمط المختار: ${getSelectedStyleLabel()} · الخامات: ${fixtureType.value}.`;
       if (!estimate) {
-        context.textContent = `${roomName} · ${getSelectedStyleLabel()} · خامات ${fixtureType.value} · ${fixtureCount.value} سبوت · ${intensityInput.value} لوكس · سطوع ${imageBrightnessInput.value}% · أدخل مساحة صحيحة بين 10 و1000 م².`;
+        context.textContent = `${roomName} · ${getSelectedStyleLabel()} · أدخل مساحة الغرفة لحساب تقدير التنفيذ.`;
         ['estimateGypsum', 'estimateDecor', 'estimateLighting', 'estimateInstallation']
-          .forEach((id) => { document.getElementById(id).textContent = 'أدخل مساحة صحيحة'; });
+          .forEach((id) => { document.getElementById(id).textContent = 'أدخل المساحة'; });
         total.textContent = '—';
         return;
       }
 
-      context.textContent = `${roomName} · ${getSelectedStyleLabel()} · خامات ${fixtureType.value} · ${estimate.area} م² · ${fixtureCount.value} سبوت / ${intensityInput.value} لوكس · سطوع ${imageBrightnessInput.value}%`;
+      context.textContent = `${roomName} · ${getSelectedStyleLabel()} · ${estimate.area} م² · خامات ${fixtureType.value}`;
       estimate.items.forEach((item) => {
         document.getElementById(item.key).textContent = formatEstimateRange(item.low, item.high);
       });
@@ -3359,19 +4062,16 @@
 
     function buildQuoteSummary() {
       const estimate = calculateDetailedDesignEstimate();
-      const roomName = uploadedRoomImages[activeRoom] ? 'مساحة خاصة' : rooms[activeRoom].title;
-      const resultMode = generatedDesignModes[activeRoom] === 'local-free'
-        ? 'معالجة محلية مجانية'
-        : 'تصميم سحابي';
+      const roomName = rooms[activeRoom].title;
+      const selectedImage = uploadedRoomImages[activeRoom];
       const lines = [
         'AL-NAWAA | النواة',
-        'طلب عرض سعر / تنفيذ',
+        'طلب معاينة مجانية وتقدير تنفيذ',
         `نوع الغرفة: ${roomName}`,
-        `نمط التصميم: ${getSelectedStyleLabel()}`,
+        `نمط التشطيب: ${getSelectedStyleLabel()}`,
         `مستوى الخامات: ${fixtureType.value}`,
-        `المساحة: ${areaInput.value || 'غير محددة'} م²`,
-        `الإضاءة: ${fixtureCount.value} سبوت · ${intensityInput.value} لوكس · ${imageBrightnessInput.value}% سطوع`,
-        `طريقة المعالجة: ${resultMode}`
+        `المساحة: ${roomAreaInput.value || 'غير محددة'} م²`,
+        `الصورة المختارة: ${selectedImage ? selectedImage.name : 'لم تُحدد بعد'}`
       ];
 
       if (estimate) {
@@ -3380,7 +4080,7 @@
         });
         lines.push(`الإجمالي التقريبي: ${formatEstimateRange(estimate.totalLow, estimate.totalHigh)}`);
       } else {
-        lines.push('الإجمالي: يتطلب إدخال مساحة صحيحة بين 10 و1000 م².');
+        lines.push('الإجمالي: أدخل مساحة الغرفة للحصول على التقدير.');
       }
 
       lines.push('هذا تقدير أولي للسوق والتنفيذ المحلي، ويُراجع بعد معاينة الموقع وتثبيت الكميات والأسعار.');
@@ -3622,7 +4322,11 @@
     roomButtons.forEach((button) => {
       button.addEventListener('click', () => {
         if (!rooms[button.dataset.room]) return;
-        roomButtons.forEach((roomButton) => roomButton.classList.toggle('active', roomButton === button));
+        roomButtons.forEach((roomButton) => {
+          const isActive = roomButton === button;
+          roomButton.classList.toggle('active', isActive);
+          roomButton.setAttribute('aria-pressed', String(isActive));
+        });
         displayRoom(button.dataset.room);
       });
     });
@@ -3646,42 +4350,8 @@
     roomImageUpload.addEventListener('change', async () => {
       const file = roomImageUpload.files[0];
       if (!file) return;
-      aiGenerationVersion++;
-
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-      if (!allowedTypes.includes(file.type)) {
-        showToast('تعذر رفع الصورة: اختر صورة بصيغة JPEG أو PNG أو WebP.', true);
-        roomImageUpload.value = '';
-        return;
-      }
-
-      if (file.size > 12 * 1024 * 1024) {
-        showToast('تعذر رفع الصورة: حجمها يتجاوز الحد المسموح (12 ميغابايت).', true);
-        roomImageUpload.value = '';
-        return;
-      }
-
-      uploadRoomImageBtn.disabled = true;
-      try {
-        await loadImageFile(file);
-        const imageUrl = URL.createObjectURL(file);
-        const previousUpload = uploadedRoomImages[activeRoom];
-        if (previousUpload) URL.revokeObjectURL(previousUpload.url);
-        uploadedRoomImages[activeRoom] = {
-          name: file.name,
-          url: imageUrl,
-          file
-        };
-        delete aiGeneratedImages[activeRoom];
-        delete generatedDesignModes[activeRoom];
-        displayRoom(activeRoom);
-        showToast('تم تحميل الصورة للمعاينة على هذا الجهاز');
-      } catch (error) {
-        showToast('تعذر رفع الصورة أو فتحها. تأكد من سلامة الملف وحاول بصورة أخرى.', true);
-      } finally {
-        uploadRoomImageBtn.disabled = false;
-        roomImageUpload.value = '';
-      }
+      await saveRoomImage(file, file.name);
+      roomImageUpload.value = '';
     });
 
     resetRoomImageBtn.addEventListener('click', () => {
@@ -3690,6 +4360,7 @@
       aiGenerationVersion++;
       URL.revokeObjectURL(uploaded.url);
       delete uploadedRoomImages[activeRoom];
+      delete selectedSampleByRoom[activeRoom];
       delete aiGeneratedImages[activeRoom];
       delete generatedDesignModes[activeRoom];
       displayRoom(activeRoom);
@@ -3698,6 +4369,12 @@
     });
 
     generateAiDesignBtn.addEventListener('click', generateAiDesign);
+
+    comparisonSlider.addEventListener('input', () => {
+      const position = Number(comparisonSlider.value);
+      aiComparison.style.setProperty('--comparison-position', `${position}%`);
+      updateRangeProgress(comparisonSlider);
+    });
 
     document.querySelectorAll('.style-option[data-style]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -3724,37 +4401,28 @@
       if (!generated || !uploaded) return;
       showingGeneratedImage = !showingGeneratedImage;
       const isDemo = generatedDesignModes[activeRoom] === 'demo';
-      const isLocalFree = generatedDesignModes[activeRoom] === 'local-free';
       setRoomImageSource(showingGeneratedImage ? generated : uploaded.url);
       roomImage.alt = showingGeneratedImage
         ? isDemo
-          ? 'معاينة بصرية تجريبية وليست تصميمًا مولّدًا بالذكاء الاصطناعي'
-          : isLocalFree
-            ? `معالجة محلية مجانية لمساحة ${rooms[activeRoom].title}`
-            : `التصميم المُولّد بالذكاء الاصطناعي لـ ${rooms[activeRoom].title}`
+          ? 'معاينة أولية للألوان والإضاءة'
+          : `التصور المقترح لـ ${rooms[activeRoom].title}`
         : `الصورة الأصلية لـ ${rooms[activeRoom].title}`;
       roomDescription.textContent = showingGeneratedImage
         ? isDemo
-          ? 'معاينة بصرية تجريبية · فلاتر وإضاءة داخل المتصفح وليست توليدًا بالذكاء الاصطناعي'
-          : isLocalFree
-            ? 'معالجة بصرية محلية مجانية عبر sharp · اضغط للمقارنة'
-            : 'تصميم مولّد بالذكاء الاصطناعي · اضغط للمقارنة'
+          ? 'معاينة أولية للألوان والإضاءة'
+          : 'تصور جاهز للمقارنة مع الصورة الأصلية'
         : isDemo
-          ? 'صورتك الأصلية · المعاينة البصرية التجريبية متاحة للمقارنة'
-          : isLocalFree
-            ? 'صورتك الأصلية · المعالجة المحلية المجانية متاحة للمقارنة'
-            : 'صورتك الأصلية · التصميم المُولّد متاح للمقارنة';
+          ? 'صورتك الأصلية · المعاينة الأولية متاحة للمقارنة'
+          : 'صورتك الأصلية · التصور المقترح متاح للمقارنة';
       photoBadge.textContent = showingGeneratedImage
-        ? isDemo ? 'معاينة تجريبية' : isLocalFree ? 'محلي مجاني (local-free)' : 'تصميم بالذكاء الاصطناعي'
+        ? isDemo ? 'معاينة أولية' : 'تصور مقترح'
         : 'صورتك الأصلية';
       photoBadge.dataset.mode = showingGeneratedImage
-        ? isDemo ? 'demo' : isLocalFree ? 'local-free' : 'ai'
+        ? isDemo ? 'demo' : 'ai'
         : 'original';
       toggleAiResultBtn.textContent = showingGeneratedImage
         ? 'عرض الصورة الأصلية'
-        : isLocalFree
-          ? 'عرض المعالجة المحلية'
-          : 'عرض التصميم المُولّد';
+        : 'عرض التصميم المقترح';
     });
 
     imageBrightnessInput.addEventListener('input', () => {
@@ -3770,8 +4438,16 @@
       updateCost();
     });
 
+    roomAreaInput.addEventListener('input', () => {
+      areaInput.value = roomAreaInput.value;
+      updateCost();
+      updateDesignEstimate(activeRoom);
+    });
     areaInput.addEventListener('input', updateCost);
-    fixtureType.addEventListener('change', updateCost);
+    fixtureType.addEventListener('change', () => {
+      updateCost();
+      updateDesignEstimate(activeRoom);
+    });
     fixtureCount.addEventListener('input', () => {
       fixtureCountValue.textContent = fixtureCount.value;
       updateRangeProgress(fixtureCount);
@@ -3781,6 +4457,8 @@
 
     updateRangeProgress(intensityInput);
     updateRangeProgress(fixtureCount);
+    areaInput.value = roomAreaInput.value;
+    renderRoomSamples(activeRoom);
     updateIntensityUI();
     updateImageBrightness();
     updateCost();

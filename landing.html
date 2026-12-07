@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta name="description" content="صمّم غرفتك بأثاث حقيقي باستخدام الذكاء الاصطناعي، وشاهد القطع والتكلفة التقديرية قبل التنفيذ.">
+  <title>النواة | صمّم غرفتك قبل التنفيذ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+          colors: {
+            paper: '#FAF9F6',
+            charcoal: '#18181B',
+            amber: '#C59B27'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body class="bg-paper font-sans text-charcoal antialiased">
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    fetch('/landing.jsx')
+      .then((response) => {
+        if (!response.ok) throw new Error(`React page source returned ${response.status}`);
+        return response.text();
+      })
+      .then((source) => {
+        const compiled = Babel.transform(source, {
+          presets: [['react', { runtime: 'classic' }]]
+        }).code;
+        const script = document.createElement('script');
+        script.textContent = compiled;
+        document.body.appendChild(script);
+      })
+      .catch((error) => {
+        console.error('Unable to load the Nawat landing page:', error);
+        document.getElementById('root').textContent = 'تعذر تحميل الصفحة. حدّث المتصفح وحاول مرة أخرى.';
+      });
+  </script>
+</body>
+</html>

@@ -22,4 +22,4 @@
 
 تُخدم الصفحة من الجذر `/` والملفات الثابتة من `/assets`. لا تضع مفتاح API في ملفات HTML أو JavaScript أو المستودع؛ ملف `backend/.env` مستثنى من Git.
 
-تستخدم معالجة الصور السحابية موديل `gemini-2.5-flash-image` عبر مكتبة `@google/genai`. يتطلب النشر ضبط `GEMINI_API_KEY` في إعدادات Vercel؛ أما خادم Express المحلي فيقرأه من `backend/.env`.
+تستخدم معالجة الصور السحابية عبر مكتبة `@google/genai` موديل `gemini-3.1-flash-image` افتراضيًا، مع الرجوع إلى `gemini-2.5-flash-image` عند تجاوز الحصة (429) أو تعذر توفر الموديل. يمكن تخصيصهما عبر `GEMINI_IMAGE_MODEL` و`GEMINI_FALLBACK_IMAGE_MODEL`. يتطلب النشر ضبط `GEMINI_API_KEY` وإعدادات الموديلات الاختيارية في Vercel؛ أما خادم Express المحلي فيقرأها من `backend/.env` أو ملف `.env` في جذر المشروع.
